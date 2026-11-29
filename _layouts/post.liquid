@@ -3,6 +3,12 @@ layout: singlePage
 ---
 
 <style>
+.presentation-back-arrow {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+}
+
 .presentation-divider {
   margin: 1.5rem 0;
   height: 2px;
@@ -49,6 +55,8 @@ layout: singlePage
   }
 }
 </style>
+
+<p><a href="{{ site.baseurl }}/"><svg class="presentation-back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5-5 5 5 5"/><path d="M4 10h10a5 5 0 0 1 0 10h-3"/></svg> All presentations</a></p>
 
 <h1>{{ page.title }}</h1>
 {{ page.date | date: "%Y" }}
