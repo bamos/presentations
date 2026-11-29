@@ -8,6 +8,16 @@ to view them.
 The navbar and shared styles come from the [main website's Jekyll includes](https://github.com/bamos/bamos.github.io/tree/main/_includes).
 Edits there appear here on the next presentations build. The slide layouts live in `_layouts/` in this repo.
 
+`list.md` renders the presentation list and introduction at `/presentations/list.html`.
+The main website loads its `data-presentation-content` block directly, preserving
+the titles, years, links, order, and spacing. `/presentations/` opens that website
+view. Individual slide pages and PDFs keep their existing URLs.
+The list uses the same compact ordered-list format as the website's Code tab.
+
+Publish `list.html` before the website change that consumes it, then enable the
+index redirect. The website consumes the incoming view link and clears its hash;
+tab and biography choices are not saved in the URL.
+
 ## PDF updates
 
 Copy the final slide PDF into `_presentations/` using the filename referenced by
