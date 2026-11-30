@@ -1,0 +1,23 @@
+% Adapted from AdvGame's numbered outline. Fixed geometry for every build.
+% 0 shows every section; 1--3 highlight the upcoming section.
+\newcommand{\talkoverview}[1]{%
+  \begin{tikzpicture}[every node/.style={align=left,inner sep=0pt,
+    font=\fontfamily{SourceSansPro-TLF}\selectfont\normalsize}]
+  \path[use as bounding box] (0,0) rectangle (14.5,5.8);
+  \foreach \i/\heading/\description/\y in {
+    1/{Scalable task curation and generation}/{Agentic and alignment}/4.8,
+    2/{RL at scale}/{Infrastructure, length penalty, router replay, numerics}/2.9,
+    3/{Merging models with on-policy distillation}/{Probabilistic teacher routing and cheap full-vocab distillation}/1.0}{%
+    \ifnum#1=0\relax
+      \def\stagecolor{OutlineInk}%
+    \else
+      \ifnum#1=\i\relax\def\stagecolor{OutlineInk}\else\def\stagecolor{OutlineMuted}\fi
+    \fi
+    \node[anchor=west,text=\stagecolor,font=\fontfamily{SourceSansPro-TLF}\selectfont\normalsize\bfseries]
+      at (.6,\y+.2) {\i.};
+    \node[anchor=west,text=\stagecolor,font=\fontfamily{SourceSansPro-TLF}\selectfont\normalsize\bfseries]
+      at (1.2,\y+.2) {\heading};
+    \node[anchor=north west,text=\stagecolor,text width=13cm]
+      at (1.2,\y-.2) {\description};
+  }
+  \end{tikzpicture}}

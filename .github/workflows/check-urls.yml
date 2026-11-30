@@ -9,11 +9,7 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Test URL checker
+        run: python3 -m unittest discover -s tests -v
       - name: Validate file references
-        run: |
-          PYTHON=/Users/bda/opt/miniconda3/bin/python3
-          if [ -x "$PYTHON" ]; then
-            "$PYTHON" check-urls.py
-          else
-            python3 check-urls.py
-          fi
+        run: python3 check-urls.py

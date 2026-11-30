@@ -1,0 +1,28 @@
+% Main RL systems diagram.
+% Logical data flow from the Beam report, sections 4.1.2 and 4.4.1.
+% Group retention needs enough completed rollouts, not every launched rollout.
+% Anchor all builds to the page so differing title descenders cannot move them.
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=north west,inner sep=0pt]
+  at ([xshift=.65cm,yshift=-1.75cm]current page.north west)
+  {\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw=black!50,fill=black!3,rounded corners=6pt,line width=1.2pt,
+    text width=3.25cm,minimum height=1.2cm,align=center,inner sep=6pt,font=\small},
+  flow/.style={-{Latex[length=2.3mm]},line width=1.15pt,draw=black!65},
+  lab/.style={font=\scriptsize,align=center,inner sep=2pt},
+  loop background/.style={},sandbox emphasis/.style={},covered label/.style={}]
+\ifdefined\beamsandboxzoom
+  \tikzset{loop background/.style={opacity=.22},
+    sandbox emphasis/.style={opacity=1,draw=black!55},
+    covered label/.style={text opacity=0}}
+\fi
+\begin{scope}[loop background]
+\input{figures/async-rl-loop-body.tex}
+\end{scope}
+\ifdefined\beamsandboxzoom
+  \input{figures/sandbox-services-zoom.tex}
+\fi
+\end{tikzpicture}
+}};
+\end{tikzpicture}

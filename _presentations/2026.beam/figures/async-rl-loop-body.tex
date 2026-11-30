@@ -1,0 +1,47 @@
+% Shared geometry for the RL loop, sandbox zoom, and OPD variant.
+% Styles are supplied by the caller; \beamopdloop selects teacher supervision.
+\colorlet{LoopBlue}{OPDStudent}
+\definecolor{LoopCyan}{HTML}{518B9B}
+\definecolor{LoopPurple}{HTML}{8563A6}
+\definecolor{LoopRose}{HTML}{AD6977}
+\node[box,draw=LoopBlue!80,fill=OPDStudentFill] (inference) at (0,0)
+  {\textcolor{ReflectionText}{\textbf{\ifdefined\beamopdloop Student inference\else Policy inference\fi}}\\GPU pool};
+\node[box,draw=LoopCyan!80,fill=LoopCyan!7] (rollout) at (5.65,0)
+  {\textcolor{ReflectionText}{\textbf{Rollout workers}}\\Agent episodes};
+\node[box,draw=black!50,fill=black!3,sandbox emphasis] (sandbox) at (11.3,0)
+  {\textcolor{ReflectionText}{\textbf{Task sandbox}}\\Files, tools, state};
+\node[box,minimum height=.6cm,rounded corners=3pt,fill=white,draw=black!40] (mixture) at (5.65,1.55)
+  {Tasks};
+\draw[flow] (mixture.south) -- (rollout.north);
+
+\draw[flow] ([yshift=7pt]rollout.west) -- node[lab,above]{Context} ([yshift=7pt]inference.east);
+\draw[flow] ([yshift=-7pt]inference.east) -- node[lab,below]{Tokens\\Logprobs\\Versions} ([yshift=-7pt]rollout.west);
+\draw[flow] ([yshift=7pt]rollout.east) -- node[lab,above,covered label]{Actions} ([yshift=7pt]sandbox.west);
+\draw[flow] ([yshift=-7pt]sandbox.west) -- node[lab,below,covered label]{Observations} ([yshift=-7pt]rollout.east);
+
+\node[box,draw=TrainerAccent!80,fill=TrainerFill] (trainer) at (0,-3.05)
+  {\textcolor{ReflectionText}{\textbf{Trainer}}\\\ifdefined\beamopdloop Reverse-KL update\else GPU pool\fi};
+\ifdefined\beamopdloop
+\node[box,draw=LoopRose!80,fill=LoopRose!7] (batch) at (5.65,-3.05)
+  {\textcolor{ReflectionText}{\textbf{Batch preparation}}\\Pack rollouts\\Align teacher targets};
+\node[box,draw=OPDTeacher!80,fill=OPDTeacherFill] (grader) at (11.3,-3.05)
+  {\textcolor{ReflectionText}{\textbf{Teacher annotation}}\\GPU pool};
+% Teachers read the student's completed trajectory, rather than a sandbox result.
+\coordinate (annotation-turn) at ($(rollout.south)!.5!(batch.north)$);
+\draw[flow,rounded corners=5pt] (rollout.south) -- (annotation-turn)
+  -- node[lab,above]{Completed rollouts} (grader.north |- annotation-turn)
+  -- (grader.north);
+\draw[flow] (grader.west) -- node[lab,above]{Rollouts\\+ targets} (batch.east |- grader.west);
+\else
+\node[box,draw=LoopRose!80,fill=LoopRose!7] (batch) at (5.65,-3.05)
+  {\textcolor{ReflectionText}{\textbf{Batch preparation}}\\Retain groups\\Pack samples};
+\node[box,draw=LoopPurple!80,fill=LoopPurple!8] (grader) at (11.3,-3.05)
+  {\textcolor{ReflectionText}{\textbf{Task grading}}\\Verifiers / judges};
+\draw[flow] (rollout.south) -- node[lab,right]{Completed\\rollouts} (batch.north);
+\draw[flow] (sandbox.south) -- node[lab,right]{Completed\\attempt} (grader.north);
+% The three-line batch box is taller; keep both edge endpoints on the shared
+% trainer/grader midline without moving any box in either physical build.
+\draw[flow] (grader.west) -- node[lab,above,covered label]{Rewards} (batch.east |- grader.west);
+\fi
+\draw[flow] (batch.west |- trainer.east) -- node[lab,above]{Training\\batch} (trainer.east);
+\draw[flow] (trainer.north) -- node[lab,right]{Updated\\weights} (inference.south);

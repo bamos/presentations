@@ -1,0 +1,26 @@
+% Model-pipeline comparison, following the separate-teacher tradeoffs.
+\begingroup
+\fontsize{10.5}{12.3}\selectfont
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{5pt}
+% Model names double as compact source links; locators and qualifications are
+% in the notes. Nine full footer citations would displace the comparison.
+% Release dates link to primary launch/lifecycle sources.
+% Months denote first public model releases, not report-upload dates or refreshes.
+% Mistral: October public preview/release; later documentation lists November GA.
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+\textbf{Model} & \textbf{Teacher structure} & \detail{Released} \\
+\midrule
+\href{https://reflection.ai/documents/beam-model-tech-report}{\textbf{\color{ReflectionGreen}Beam}} & \textbf{\color{ReflectionGreen}Agentic + alignment} & \detail{\href{https://reflection.ai/blog/beam-is-available}{Oct 2026}} \\
+\href{https://www.alphaxiv.org/abs/2611.mistral-large-4.pdf}{Mistral Large 4} & $3$ effort levels & \detail{\href{https://legal.mistral.ai/ai-governance/models/mistral-large-4/}{Oct 2026}} \\
+\href{https://arxiv.org/html/2607.24653v1}{Kimi K3} & $3$ domains $\times$ $3$ efforts & \detail{\href{https://www.kimi.com/en/blog/kimi-k3}{Jul 2026}} \\
+\href{https://arxiv.org/pdf/2609.19969}{DeepSeek V4.1 Flash} & $40{+}$ domain teachers & \detail{\href{https://api-docs.deepseek.com/updates/\#date-2026-09-10}{Sep 2026}} \\
+\href{https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf}{Nemotron 3 Ultra} & $10{+}$ specialists across the program & \detail{\href{https://research.nvidia.com/labs/nemotron/Nemotron-3-Ultra/}{Jun 2026}} \\
+\href{https://docs.nvidia.com/nemotron/latest/nemotron/super35/rl/mopd.html}{Nemotron 3.5 Super} & $4$ specialists + preservation teacher & \detail{\href{https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Super-and-Lightning/}{Oct 2026}} \\
+\href{https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD/blob/main/README.md}{MiMo-V2.6} & RL + SFT teachers & \detail{\href{https://mimo.mi.com/docs/en-US/news/latest/v2-6}{Sep 2026}} \\
+\href{https://thinkingmachines.ai/news/inkling-2-small/}{Inkling} & $2$ branches (reasoning + agentic) & \detail{\href{https://thinkingmachines.ai/news/introducing-inkling/}{Jul 2026}} \\
+\href{https://thinkingmachines.ai/news/inkling-2-small/}{Inkling 2 Small} & Joint RL & \detail{\href{https://thinkingmachines.ai/model-card/inkling-2-small/}{Nov 2026}} \\
+\bottomrule
+\end{tabularx}
+\endgroup

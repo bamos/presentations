@@ -1,0 +1,20 @@
+% Standalone model comparison after the length-penalty mechanism and tradeoffs.
+\begingroup
+\fontsize{10.5}{12.3}\selectfont
+\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}Xr@{}}
+\textbf{Model} & \textbf{Length or cost control} & \detail{Released} \\
+\midrule
+\href{https://reflection.ai/documents/beam-model-tech-report}{\textbf{\color{ReflectionGreen}Beam}} & \textbf{\color{ReflectionGreen}Linear token cost; budget by effort} & \detail{\href{https://reflection.ai/blog/beam-is-available}{Oct 2026}} \\
+\href{https://www.alphaxiv.org/abs/2611.mistral-large-4.pdf}{Mistral Large 4} & Group bonus for shorter correct rollouts & \detail{\href{https://legal.mistral.ai/ai-governance/models/mistral-large-4/}{Oct 2026}} \\
+\href{https://arxiv.org/html/2607.24653v1\#S4.SS1.SSS2}{Kimi K3} & Reward $-1$ beyond a task-specific budget & \detail{\href{https://www.kimi.com/en/blog/kimi-k3}{Jul 2026}} \\
+\href{https://arxiv.org/html/2609.19969v1\#S5.SS1.SSS4}{DeepSeek V4.1 Flash} & Capped linear cost, scaled by effort & \detail{\href{https://api-docs.deepseek.com/updates/\#date-2026-09-10}{Sep 2026}} \\
+\href{https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3-Ultra-Technical-Report.pdf\#page=31}{Nemotron 3 Ultra} & Length adjustment at medium effort & \detail{\href{https://research.nvidia.com/labs/nemotron/Nemotron-3-Ultra/}{Jun 2026}} \\
+\href{https://docs.nvidia.com/nemotron/latest/nemotron/super35/rl/teachers.html\#alignment-rlhf-teachers}{Nemotron 3.5 Super} & Group-relative reasoning-length adjustment & \detail{\href{https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Super-and-Lightning/}{Oct 2026}} \\
+\href{https://arxiv.org/html/2610.11959v1\#S4.SS3.SSS3}{MiMo-V2.6} & Capped cost on long successes & \detail{\href{https://mimo.mi.com/docs/en-US/news/latest/v2-6}{Sep 2026}} \\
+\href{https://thinkingmachines.ai/news/introducing-inkling/}{Inkling} & Effort-dependent token cost & \detail{\href{https://thinkingmachines.ai/news/introducing-inkling/}{Jul 2026}} \\
+\href{https://thinkingmachines.ai/news/inkling-2-small/}{Inkling 2 Small} & Length penalty and effort conditioning & \detail{\href{https://thinkingmachines.ai/model-card/inkling-2-small/}{Nov 2026}} \\
+\href{https://cognition.com/blog/swe-2}{Cognition SWE-2} & Linear cost: inference dollars and time & \detail{\href{https://cognition.com/blog/swe-2}{Sep 2026}} \\
+\bottomrule
+\end{tabularx}
+\endgroup

@@ -1,0 +1,26 @@
+% Original Ma et al. Figure 1 scatter, with legible LaTeX axes and legend.
+% Crop coordinates preserve the data rectangle (source PNG is 144 dpi).
+% Supplied original paper diagram; Beam selects eight of 256 experts.
+\begin{tikzpicture}[
+  every node/.style={anchor=center},font=\small]
+\path[use as bounding box] (-.18,-5.45) rectangle (14.2,.25);
+% The raster retains the original grid and points; only its labels are replaced.
+\node[anchor=north west,inner sep=0pt] at (.65,.20)
+  {\includegraphics[width=4.65cm,trim=56bp 54.5bp 9bp 35bp,clip]{assets/r3-training-inference.png}};
+\foreach \x/\value in {.868/{0},1.923/{.25},2.979/{.5},4.034/{.75},5.090/{1}}
+  \node[anchor=north,font=\fontsize{8.5}{10}\selectfont,inner sep=0pt] at (\x,-4.48) {$\value$};
+\foreach \y/\value in {-4.201/{0},-3.148/{.25},-2.095/{.5},-1.049/{.75},-.013/{1}}
+  \node[anchor=east,font=\fontsize{8.5}{10}\selectfont,inner sep=0pt] at (.53,\y) {$\value$};
+\node[font=\fontsize{9}{11}\selectfont,inner sep=0pt] at (2.98,-4.91) {Inference probability};
+\node[rotate=90,font=\fontsize{9}{11}\selectfont,inner sep=0pt] at (-.10,-2.10) {Training probability};
+\path[fill=white,draw=black!20,rounded corners=3pt,line width=.6pt]
+  (.77,.08) rectangle (2.48,-.73);
+\fill[red!50] (.94,-.13) circle (.055cm);
+\fill[green!45!black] (.94,-.51) circle (.055cm);
+\node[anchor=west,font=\fontsize{8.5}{10}\selectfont,inner sep=0pt] at (1.12,-.13) {No replay};
+\node[anchor=west,font=\fontsize{8.5}{10}\selectfont,inner sep=0pt] at (1.12,-.51) {Replay};
+\draw[black!18,line width=.6pt] (5.75,.15) -- (5.75,-5.12);
+% Preserve the supplied original figure, including its three engine panels.
+\node[anchor=north west,inner sep=0pt] at (6.05,.20)
+  {\includegraphics[width=8.10cm]{assets/routing-replay-diagram.png}};
+\end{tikzpicture}

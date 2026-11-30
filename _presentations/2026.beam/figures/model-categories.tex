@@ -1,0 +1,71 @@
+% Category builds adapted from the AdvGame presentation.
+% Share the actual Beam lineage and keep both builds at identical geometry.
+\begingroup
+\centering
+\ifnum\beamdataview=1\def\provenancefocus{5}\else\def\provenancefocus{6}\fi
+\resizebox{!}{4.1cm}{\input{figures/model-provenance.tex}}\par
+\vspace{.15cm}
+\ifnum\beamdataview=1
+  \definecolor{CategoryAccent}{HTML}{4777A4}
+  \definecolor{CategoryFill}{HTML}{EAF2FA}
+\else
+  \definecolor{CategoryAccent}{HTML}{85649D}
+  \definecolor{CategoryFill}{HTML}{F2EDF8}
+\fi
+\begin{tikzpicture}[entry/.style={anchor=base west,yshift=-.1cm,inner sep=0pt,font=\small}]
+\path[draw=CategoryAccent!75,fill=CategoryFill!45,rounded corners=5pt,line width=1pt]
+  (0,0) rectangle (14.1,-2.0);
+\ifnum\beamdataview=1
+  \node[entry,text=CategoryAccent,font=\small\bfseries] at (.25,-.34) {Agentic tasks};
+  \node[entry] at (.25,-.79) {Software engineering};
+  \node[entry] at (.25,-1.21) {Terminal use};
+  \node[entry] at (4.85,-.79) {Competitive coding};
+  \node[entry] at (4.85,-1.21) {Math and science};
+  \node[entry] at (9.45,-.79) {Web search};
+  \node[entry] at (9.45,-1.21) {Knowledge work};
+\else
+  \node[entry,text=CategoryAccent,font=\small\bfseries] at (.25,-.34) {Alignment tasks};
+  \node[entry] at (.25,-.79) {General tool use};
+  \node[entry] at (.25,-1.21) {Safety};
+  \node[entry] at (.25,-1.63) {Model identity};
+  \node[entry] at (4.85,-.79) {Accuracy / calibration};
+  \node[entry] at (4.85,-1.21) {Context faithfulness};
+  \node[entry] at (4.85,-1.63) {Instruction following};
+  \node[entry] at (9.45,-.79) {User-agent collaboration};
+  \node[entry] at (9.45,-1.21) {Helpfulness};
+\fi
+\end{tikzpicture}
+% Add details over the inactive branches, preserving the complete base geometry.
+\ifdefined\beamdetailview
+\begin{tikzpicture}[remember picture,overlay]
+\ifnum\beamdataview=1
+  \fill[white] ([xshift=.60cm,yshift=-3.03cm]current page.north west)
+    rectangle ([xshift=-.60cm,yshift=-5.98cm]current page.north east);
+  \node[anchor=north west,draw=CategoryAccent!70,fill=white,rounded corners=5pt,
+    line width=1pt,text width=13.4cm,inner xsep=.30cm,inner ysep=.22cm,
+    font=\small,align=left]
+    at ([xshift=.65cm,yshift=-3.45cm]current page.north west) {%
+      \renewcommand{\arraystretch}{1.2}%
+      \begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.4cm}X@{}}
+      Reference solutions & Tests, execution checks, and reference answers \\[.09cm]
+      Robust tasks & Filtering and adversarial audits \\[.09cm]
+      Online judges & Detected reward hacks receive no correctness reward
+      \end{tabularx}};
+\else
+  \fill[white] ([xshift=.60cm,yshift=-1.40cm]current page.north west)
+    rectangle ([xshift=-.60cm,yshift=-4.59cm]current page.north east);
+  \node[anchor=north west,draw=CategoryAccent!70,fill=white,rounded corners=5pt,
+    line width=1pt,text width=13.4cm,inner xsep=.30cm,inner ysep=.22cm,
+    font=\small,align=left]
+    at ([xshift=.65cm,yshift=-1.45cm]current page.north west) {%
+      \renewcommand{\arraystretch}{1.15}%
+      \begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.4cm}X@{}}
+      Conversation & Helpful, relevant, calibrated responses \\[.07cm]
+      Safety & Refuse harm without over-refusing \\[.07cm]
+      Tool use & Complete the requested workflow \\[.07cm]
+      Instructions & Follow constraints and the user's intent
+      \end{tabularx}};
+\fi
+\end{tikzpicture}
+\fi
+\endgroup

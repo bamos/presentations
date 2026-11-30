@@ -1,0 +1,78 @@
+% Standalone content beneath the shared full-vocabulary cost navigation.
+\begin{tikzpicture}[anchor=center,
+  flow/.style={-{Latex[length=2.2mm]},draw=black!55,line width=1pt}]
+\ifnum\opddetail=1
+  % Reserve the annotation gutter on both builds so the content stays fixed.
+  \path[use as bounding box] (0,1.05) rectangle (14.7,-3.25);
+  % Mechanism at left: only hidden states cross the network. The frozen
+  % teacher head is cached on the trainer and reused for reconstruction.
+  \node[draw=OPDTeacher!75,fill=OPDTeacherFill,rounded corners=3pt,align=center,
+    font=\small,minimum width=4.80cm,minimum height=.90cm] (zoomteacher) at (2.85,.40)
+    {\textbf{Teacher}\\Hidden states $h_T$};
+  \draw[flow] (zoomteacher.south) -- (2.85,-1.05)
+    node[midway,right,font=\small,inner xsep=6pt] {$N\times H$};
+  \draw[draw=TrainerAccent!75,fill=TrainerFill,rounded corners=3pt]
+    (.45,-1.05) rectangle (5.25,-3.00);
+  \node[anchor=west,font=\small\bfseries,inner sep=0pt] at (.75,-1.36) {Trainer};
+  \node[font=\large,inner sep=0pt] at (1.13,-2.05) {$h_T$};
+  \node[font=\small,inner sep=0pt] at (1.76,-2.05) {$\times$};
+  \node[draw=black!30,fill=white,rounded corners=2pt,font=\large,
+    minimum width=1.02cm,minimum height=.61cm,inner sep=2pt] (cachedhead) at (2.55,-2.05) {$W_T^\top$};
+  \draw[flow] (cachedhead.east) -- (3.88,-2.05);
+  \node[font=\large,inner sep=0pt] at (4.35,-2.05) {$z_T$};
+  \node[font=\scriptsize,text=NoteGray,inner sep=0pt] at (2.55,-2.67) {Cached frozen head};
+  \node[font=\scriptsize,text=NoteGray,inner sep=0pt] at (4.35,-2.67) {Logits};
+  \draw[black!20,line width=.6pt] (5.75,.70) -- (5.75,-2.95);
+  % Keep the estimate and its assumptions together; align every table row.
+  \node[anchor=west,font=\small\bfseries,inner sep=0pt] at (6.10,.62)
+    {Estimate for Beam\quad\normalfont\detail{($H=5{,}120$)}};
+  \node[anchor=west,inner sep=0pt] at (6.10,.15)
+    {\detail{16K output tokens, FP32 targets, 50 tok/s, 10 GB/s}};
+  \node[anchor=west,font=\small,inner sep=0pt] (generationtime) at (6.85,-.45)
+    {${\approx}5.5$ min generation};
+  \fill[ReflectionGreen!6,rounded corners=3pt] (11.35,-.92) rectangle (14.00,-3.04);
+  \node[anchor=east,font=\small\bfseries,inner sep=0pt] at (11.02,-1.14) {Full logits};
+  \node[anchor=east,font=\small\bfseries,text=ReflectionGreen,inner sep=0pt] at (13.77,-1.14) {Hidden states};
+  \draw[black!30,line width=.6pt] (6.10,-1.40) -- (14.00,-1.40);
+  \foreach \y in {-1.96,-2.49}
+    \draw[black!12,line width=.4pt] (6.10,\y) -- (14.00,\y);
+  \foreach \y/\name/\logits/\states [count=\rowindex] in {
+    -1.69/{Values per token}/{151,936}/{5,120},
+    -2.22/{Payload}/{9.96 GB}/{336 MB},
+    -2.75/{Ideal transfer}/{1.0 s}/{34 ms}}{
+    \node[anchor=west,font=\small,inner sep=0pt] at (6.10,\y) {\name};
+    \node[anchor=east,font=\small,inner sep=0pt] at (11.02,\y) {\logits};
+    \node[anchor=east,font=\small\bfseries,text=ReflectionGreen,inner sep=0pt]
+      (transportvalue-\rowindex) at (13.77,\y) {\states};
+  }
+  % Compare generation with the one transfer value in the table. Route the
+  % connector around the table so it does not cross any quantities or rules.
+  \ifdefined\transportcomparison
+  \begin{scope}[overlay]
+  \tikzset{costcomparison/.style={draw=ReflectionGreen!75!black,line width=.8pt}}
+  \node[costcomparison,ellipse,fit=(generationtime),inner xsep=3pt,inner ysep=2pt]
+    (generationcircle) {};
+  \node[costcomparison,ellipse,fit=(transportvalue-3),inner xsep=2pt,inner ysep=2pt]
+    (transfercircle) {};
+  \draw[costcomparison,rounded corners=3pt]
+    (generationcircle.east) -- (14.35,-.45) -- (14.35,-2.75) -- (transfercircle.east);
+  \node[text=red!75!black,font=\huge\bfseries,inner sep=0pt]
+    at (14.62,-1.60) {!};
+  \end{scope}
+  \fi
+\else
+  \path[use as bounding box] (0,2.35) rectangle (14.7,-2.80);
+  \node[anchor=base west,font=\small,inner sep=0pt] at (.35,2.12)
+    {Use a custom kernel to process in chunks};
+  % State the mechanism and its two benefits before the original tile figure.
+  \foreach \y/\claim/\explanation in {
+    1.43/{Negligible \textbf{memory} overhead:}/{No full $N\times V$ logit tensor},
+    .86/{Negligible \textbf{compute} overhead:}/{KL is cheap relative to model forward/backward passes}}{
+    \node[anchor=base west,font=\small,text=green!50!black,inner sep=0pt] at (.35,\y) {$\checkmark$};
+    \node[anchor=base west,font=\small,inner sep=0pt] at (.85,\y) {\claim};
+    \node[anchor=base west,inner sep=0pt] at (5.95,\y) {\detail{\explanation}};
+  }
+  \node[inner sep=0pt] at (7.35,-1.10)
+    {\begin{minipage}{12.7cm}\centering\input{figures/mopd-full-vocabulary-kl.tex}\end{minipage}};
+\fi
+\end{tikzpicture}

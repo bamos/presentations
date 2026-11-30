@@ -1,0 +1,69 @@
+% Adapted from Figure 30 of the Beam Model Technical Report.
+\resizebox{0.99\linewidth}{!}{%
+  \begingroup
+  \colorlet{refinedStudent}{OPDStudentFill}
+  \colorlet{refinedTeacher}{OPDTeacherFill}
+  \colorlet{refinedTeacherGroup}{white}
+  \definecolor{refinedRouting}{HTML}{E9E2F5}
+  \newcommand{\refinedpadding}{2.5mm}
+  \begin{systemdiagram}[
+    refinedbox/.style={draw=black,fill=white,text=black,line width=1pt,
+      rounded corners=4pt,align=center,inner xsep=4.5pt,inner ysep=4.5pt,
+      minimum height=.95cm,outer sep=0pt,
+      font=\sffamily\fontsize{10}{12}\selectfont},
+    refinedframe/.style={draw=black,fill=white,line width=1pt,
+      rounded corners=6pt,inner sep=\refinedpadding,outer sep=0pt},
+    refinedflow/.style={-{Latex[length=1.9mm,width=1.35mm]},draw=black,
+      line width=.9pt},
+    refinedroute/.style={-{Latex[length=1.9mm,width=1.35mm]},
+      draw=black!40,line width=.9pt},
+    refinedlabel/.style={font=\sffamily\fontsize{10}{12}\selectfont,text=black},
+    refinedtitle/.style={refinedlabel,fill=white,inner xsep=2.5pt,
+      font=\sffamily\fontsize{9.5}{11.5}\selectfont,
+      inner ysep=1pt,anchor=south,yshift=1mm,
+      text height=1.5ex,text depth=.25ex},
+  ]
+    \node[refinedbox,fill=refinedStudent,text width=1.6cm]
+      (task) at (1.25,3.25) {Task $x$};
+    \node[refinedbox,fill=refinedStudent,minimum width=3.6cm,text width=3.2cm]
+      (inference) at (6,3.25) {Inference};
+    \node[refinedbox,fill=TrainerFill,minimum width=3.6cm,text width=3.2cm,
+      font=\sffamily\fontsize{10.5}{13}\selectfont]
+      (loss) at (6,1.3)
+      {Loss $\mathrm{D}_{\mathrm{KL}}(\pi_\theta\;\Vert\;\pi_T)$};
+    \node[refinedbox,fill=refinedRouting,minimum width=4.9cm]
+      (routing) at (13.45,3.25)
+      {Probabilistic routing\\\textcolor{black!40}{$T\sim\operatorname{Bernoulli}(r(x))$}};
+    \node[refinedbox,fill=refinedTeacher,minimum width=2cm,text width=1.6cm]
+      (reasoning) at (12.25,1.3) {Agentic};
+    \node[refinedbox,fill=refinedTeacher,minimum width=2cm,text width=1.6cm]
+      (alignment) at (14.65,1.3) {Alignment};
+    \node[refinedframe,draw=none,fill=none,fit=(reasoning)(alignment)]
+      (experts) {};
+    \begin{scope}[on background layer]
+      \node[refinedframe,fit=(inference)(loss)] (studentframe) {};
+      \node[refinedframe,fit=(routing)(experts)] (teacherframe) {};
+      \draw[black,fill=refinedTeacherGroup,line width=1pt,rounded corners=5pt]
+        (experts.south west) rectangle (experts.north east);
+    \end{scope}
+    \node[refinedtitle] at (studentframe.north)
+      {Student with parameters $\theta$};
+    \node[refinedtitle] at (teacherframe.north) {Teachers};
+    \draw[refinedroute] (routing.south -| reasoning.north) -- (reasoning.north);
+    \draw[refinedroute] (routing.south -| alignment.north) -- (alignment.north);
+    \coordinate (routelabelrow) at ($(routing.south)!.5!(experts.north)$);
+    \node[refinedlabel,text=black!40,anchor=west,inner xsep=4pt,inner ysep=0pt]
+      at (reasoning.north |- routelabelrow) {$T=1$};
+    \node[refinedlabel,text=black!40,anchor=west,inner xsep=4pt,inner ysep=0pt]
+      at (alignment.north |- routelabelrow) {$T=0$};
+    \draw[refinedflow] (task.east) -- (inference.west);
+    \draw[refinedflow] (inference.east) -- (routing.west);
+    \node[refinedlabel] at (9.475,3.63) {$y$};
+    \draw[refinedflow] (inference.south) --
+      node[midway,right=3pt,refinedlabel,inner sep=0pt]
+        {$\pi_\theta(y\mid x)$} (loss.north);
+    \draw[refinedflow] (experts.west) -- (loss.east);
+    \node[refinedlabel] at (9.475,1.58) {$\pi_T(y\mid x)$};
+  \end{systemdiagram}
+  \endgroup
+}

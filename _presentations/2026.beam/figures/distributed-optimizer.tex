@@ -1,0 +1,22 @@
+% Original Megatron Core data-flow figure, with precision annotations.
+\begingroup
+\definecolor{PrecisionBF}{HTML}{557EA0}
+\definecolor{PrecisionFP}{HTML}{87729D}
+\begin{tikzpicture}[font=\small]
+\path[use as bounding box] (0,0) rectangle (14.7,-5.4);
+\node[anchor=north west,inner sep=0pt,font=\small\bfseries] at (0,-.05)
+  {Distributed optimizer};
+\node[anchor=north west,inner sep=0pt] (diagram) at (0,-.48)
+  {\includegraphics[width=8.7cm]{assets/megatron-distributed-optimizer.png}};
+% Center each annotation on its corresponding band in the original diagram.
+\coordinate (model-band) at ($(diagram.north east)!.215!(diagram.south east)$);
+\coordinate (gradient-band) at ($(diagram.north east)!.50!(diagram.south east)$);
+\coordinate (optimizer-band) at ($(diagram.north east)!.83!(diagram.south east)$);
+\node[anchor=west,inner sep=0pt,align=left,text width=4.8cm] at ([xshift=1.2cm]model-band)
+  {Mixed \textcolor{PrecisionBF}{BF16}/\textcolor{PrecisionFP}{FP32}\par\detail{Model parameter buffers}};
+\node[anchor=west,inner sep=0pt,align=left,text width=4.8cm] at ([xshift=1.2cm]gradient-band)
+  {\textcolor{PrecisionFP}{FP32}\par\detail{Main gradients\\(Megatron's example)}};
+\node[anchor=west,inner sep=0pt,align=left,text width=4.8cm] at ([xshift=1.2cm]optimizer-band)
+  {\textcolor{PrecisionFP}{FP32}\par\detail{Main parameters\\and optimizer moments}};
+\end{tikzpicture}
+\endgroup

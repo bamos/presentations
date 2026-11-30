@@ -1,0 +1,40 @@
+% Explanatory notation for Section 4.1.2 of the Beam report.
+\centering
+{\Large $\displaystyle\max_\theta\;\mathbb{E}_{y\sim\pi_\theta(\cdot\mid x,e)}
+  \bigl[r(y)-\lambda(e)\,c(y)\bigr]$\par}
+\vspace{.32cm}
+\begin{columns}[t,onlytextwidth]
+\begin{column}{.37\textwidth}
+{\small\bfseries Effort, budget, and cost\par}
+\medskip
+\begin{tikzpicture}[
+  box/.style={draw=black!35,fill=black!3,rounded corners=5pt,
+    minimum width=4.8cm,minimum height=.85cm,font=\normalsize},
+  flow/.style={-{Latex[length=2.2mm]},draw=black!50,line width=1pt}]
+\node[box] (effort) at (0,0) {Low or high effort $e$};
+\node[box,draw=Accent!75,fill=Accent!3] (budget) at (0,-1.45) {Rollout budget $B(e)$};
+\node[box,draw=ReflectionGreen!75,fill=ReflectionGreen!3] (cost) at (0,-2.9) {Token cost $\lambda(e)\propto1/B(e)$};
+\draw[flow] (effort) -- (budget);
+\draw[flow] (budget) -- (cost);
+\end{tikzpicture}\par
+\end{column}
+\begin{column}{.60\textwidth}
+{\small\bfseries Length penalty $\lambda(e)\,c(y)$\par}
+\smallskip
+\begin{tikzpicture}[x=.91cm,y=.84cm,font=\small]
+\draw[draw=black!30] (0,0) -- (7.4,0);
+\draw[draw=black!30] (0,0) -- (0,3.3);
+\draw[draw=Accent!80,line width=1.4pt] (0,0) -- (2.5,2.8);
+\draw[draw=ReflectionGreen,line width=1.4pt] (0,0) -- (6.3,2.8);
+\draw[draw=Accent!80,dashed,line width=.8pt] (2.5,0) -- (2.5,3.05);
+\draw[draw=ReflectionGreen,dashed,line width=.8pt] (6.3,0) -- (6.3,3.05);
+\node[anchor=south,text=Accent!80] at (2.5,3.05) {Low effort};
+\node[anchor=south,text=ReflectionGreen] at (6.3,3.05) {High effort};
+\node[anchor=north,text=NoteGray] at (2.5,-.1) {$B_{\mathrm{low}}$};
+\node[anchor=north,text=NoteGray] at (6.3,-.1) {$B_{\mathrm{high}}$};
+\node[anchor=north] at (3.7,-.65) {Rollout length $c(y)$};
+\node[anchor=north] at (3.7,-1.15) {\detail{Illustrative effort settings}};
+\node[anchor=east] at (-.08,0) {\detail{0}};
+\end{tikzpicture}\par
+\end{column}
+\end{columns}

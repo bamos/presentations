@@ -1,0 +1,101 @@
+% Shared geometry for full-vocabulary targets and the sampled-score reveal.
+% The causal teacher's row t uses the prefix before y_t; y_t selects a column.
+% The grid is illustrative. Payloads count output positions only.
+\begin{tikzpicture}[remember picture,overlay,
+  token/.style={draw=OPDStudent!75,fill=OPDStudentFill,rounded corners=3pt,
+    minimum width=.60cm,minimum height=.46cm,inner sep=3pt,font=\small},
+  flow/.style={-{Latex[length=1.8mm]},draw=black!45,line width=.7pt}]
+% Anchor to the page so title metrics cannot move the diagram between builds.
+\begin{scope}[shift={([xshift=.65cm,yshift=-2.60cm]current page.north west)}]
+\node[anchor=west,font=\small\bfseries,inner sep=0pt] at (.10,.73)
+  {Prompt + student trace};
+\node[draw=black!25,rounded corners=4pt,minimum width=4.7cm,
+  minimum height=.82cm,inner sep=0pt] (trace) at (2.45,-.02) {};
+\node[token,fill=black!3,draw=black!40,minimum width=1.35cm] at (1.03,-.02) {Prompt $x$};
+\node[token] at (2.37,-.02) {$y_1$};
+\node[font=\small,inner sep=0pt] at (3.05,-.02) {$\cdots$};
+\node[token] at (4.05,-.02) {$y_N$};
+\node[draw=OPDTeacher,fill=OPDTeacherFill,rounded corners=5pt,
+  minimum width=4.7cm,minimum height=.98cm,align=center,font=\small,
+  inner sep=4pt] (teacher) at (2.45,-1.23)
+  {\textbf{Teacher forward pass}};
+\draw[flow] (trace.south) -- (teacher.north);
+\draw[flow] (teacher.east) -- (5.60,-1.23);
+
+\ifdefined\studentsampledtargets
+  \node[font=\small\bfseries,inner sep=0pt] at (8.50,.73) {Teacher log-probabilities};
+\else
+  \node[font=\small\bfseries,inner sep=0pt] at (8.50,.73) {Teacher logits};
+\fi
+\node[anchor=south,inner sep=0pt] at (8.50,-.18)
+  {\detail{Vocabulary entries ($V$ columns)}};
+\node[rotate=90,anchor=south,inner sep=0pt] at (5.58,-2.20)
+  {\detail{$N$ rows}};
+\fill[OPDTeacherFill!45] (5.70,-.30) rectangle (11.30,-2.82);
+\foreach \column in {1,...,13}
+  \draw[OPDTeacher!30,line width=.4pt]
+    ({5.70+.4*\column},-.30) -- ({5.70+.4*\column},-2.82);
+\foreach \row in {1,...,5}
+  \draw[OPDTeacher!30,line width=.4pt]
+    (5.70,{-.30-.42*\row}) -- (11.30,{-.30-.42*\row});
+\fill[OPDTeacherFill] (5.70,-1.56) rectangle (11.30,-1.98);
+\draw[OPDTeacher!75,line width=.65pt] (5.70,-1.56) rectangle (11.30,-1.98);
+\node[anchor=west,font=\small,text=OPDTeacher,inner sep=0pt] at (11.42,-1.77) {$t$};
+\draw[OPDTeacher!80,line width=.8pt] (5.70,-.30) rectangle (11.30,-2.82);
+\node[inner sep=0pt] at (8.50,-3.15)
+  {\detail{Row $t$: given $x,y_1,\ldots,y_{t-1}$}};
+
+\ifdefined\studentsampledtargets
+  % Keep one normalized score from each row, indexed by the student token.
+  \node[font=\small\bfseries,inner sep=0pt] at (13.35,.73) {Gathered targets};
+  \foreach \row/\column/\index in {0/2/1,1/10/2,3/6/t,5/1/N} {
+    \pgfmathsetmacro{\rowcenter}{-.51-.42*\row}
+    \filldraw[fill=OPDTeacher!30,draw=OPDTeacher,line width=.8pt]
+      ({5.70+.4*\column},{-.30-.42*\row})
+      rectangle ({5.70+.4*(\column+1)},{-.72-.42*\row});
+    \node[draw=OPDTeacher!75,fill=OPDTeacherFill,minimum width=2.10cm,
+      minimum height=.42cm,inner sep=1pt,font=\small] at (13.35,\rowcenter)
+      {$\log p_T(y_{\index})$};
+  }
+  \foreach \y in {-1.35,-2.19}
+    \node[font=\small,inner sep=0pt] at (13.35,\y) {$\vdots$};
+  \draw[flow] (11.43,-1.56) -- (12.10,-1.56);
+  \node[font=\small,inner sep=0pt] at (11.78,-1.03) {at $y_t$};
+  \node[inner sep=0pt] at (13.35,-3.15) {\detail{$N$ values}};
+\fi
+
+\draw[black!20,line width=.6pt] (0,-3.55) -- (14.7,-3.55);
+\node[anchor=west,inner sep=0pt] at (.10,-3.85)
+  {\detail{Estimate for Beam}};
+\begin{scope}[yshift=-.35cm]
+\ifdefined\studentsampledtargets
+  \def\payloadtone{NoteGray}
+  \def\totaltone{NoteGray}
+\else
+  \def\payloadtone{ReflectionText}
+  \def\totaltone{red!65!black}
+\fi
+\begin{scope}[every node/.append style={text=\payloadtone}]
+  \node[font=\large,inner sep=0pt] (outputs) at (1.25,-4.20) {16,384};
+  \node[font=\large,inner sep=0pt] at (2.55,-4.20) {$\times$};
+  \node[font=\large,inner sep=0pt] (vocabulary) at (4.05,-4.20) {151,936};
+  \node[font=\large,inner sep=0pt] at (5.60,-4.20) {$\times$};
+  \node[font=\large,inner sep=0pt] (precision) at (6.90,-4.20) {4 bytes};
+  \foreach \term/\caption in {outputs/Output positions $N$,vocabulary/Vocabulary size $V$,precision/FP32}{
+    \draw[black!40,line width=.65pt] ([yshift=-.08cm]\term.south) -- ++(0,-.27);
+    \node[anchor=north,inner sep=0pt] at ([yshift=-.43cm]\term.south) {\detail{\caption}};
+  }
+\end{scope}
+\draw[flow,line width=.9pt] (8.05,-4.20) -- (8.65,-4.20);
+\node[font=\fontsize{22}{26}\selectfont\bfseries\boldmath,text=\totaltone,inner sep=0pt]
+  at (10.25,-4.18) {${\approx}$10 GB};
+\node[inner sep=0pt] at (10.25,-4.88) {\detail{Annotations per trace}};
+\ifdefined\studentsampledtargets
+  \node[font=\Large\bfseries,text=ReflectionGreen,inner sep=0pt]
+    at (13.30,-4.18) {\textcolor{green!50!black}{$\checkmark$} 66 kB};
+  \node[inner sep=0pt] at (13.30,-4.88)
+    {\detail{16,384 $\times$ 4 bytes}};
+\fi
+\end{scope}
+\end{scope}
+\end{tikzpicture}

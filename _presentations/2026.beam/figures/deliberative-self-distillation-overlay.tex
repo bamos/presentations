@@ -1,0 +1,22 @@
+% Center a diagonal related-work band over the unchanged four-stage diagram.
+\begin{tikzpicture}[remember picture,overlay]
+\definecolor{DistillationAccent}{HTML}{765F97}
+\fill[white,opacity=.65]
+  ([xshift=.80cm,yshift=-1.90cm]current page.north west)
+  rectangle ([xshift=-.80cm,yshift=.75cm]current page.south east);
+\node[anchor=center,rotate=-4,draw=DistillationAccent!80,
+  fill=DistillationAccent!14,rounded corners=3pt,line width=1pt,
+  inner xsep=.40cm,inner ysep=.30cm]
+  at ([yshift=-.50cm]current page.center)
+  {\begin{minipage}{14cm}
+    \centering
+    {\Large\normalfont\color{ReflectionText}Promising extension: self-distillation\par}
+    \vspace{.22cm}
+    \begin{minipage}{\linewidth}
+      \raggedright\referencefont
+      \bookref{\workref{opsd}}\par
+      \bookref{\workref{sdft}}\par
+      \bookref{\workref{sdpo}}\par
+    \end{minipage}
+  \end{minipage}};
+\end{tikzpicture}

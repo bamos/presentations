@@ -1,0 +1,40 @@
+% Same safety-subset proportions and colors as the former example builds.
+% Beam report, Sections 7.2.2 and 7.2.3. Categories differ between SFT and RL.
+\begingroup
+\definecolor{MixDark}{HTML}{203307}
+\definecolor{MixLight}{HTML}{A6AF9A}
+\definecolor{MixMid}{HTML}{838E72}
+\definecolor{MixJail}{HTML}{607544}
+\definecolor{MixAgent}{HTML}{CBE241}
+\begin{tikzpicture}[every node/.style={text=ReflectionText,inner sep=0pt}]
+  \path[use as bounding box] (0,.17) rectangle (14.7,-5.88);
+  \draw[black!18,line width=.6pt] (7.35,.15) -- (7.35,-5.85);
+  \foreach \stage/\x in {0/3.65,1/11.05}{
+    \begin{scope}[shift={(\x,0)}]
+    \ifnum\stage=0
+      \def\stagetitle{Safety SFT}
+      \def\slices{90/-115.2/MixDark/57/white,-115.2/-216/MixLight/28/ReflectionText,-216/-270/MixMid/15/white}
+      \def\legend{MixDark/Harmful direct requests,MixLight/Harmful jailbreaks,MixMid/Harmless requests}
+    \else
+      \def\stagetitle{Safety RL}
+      \def\slices{90/-150.48/MixDark/66.8/white,-150.48/-180.36/MixLight/8.3/ReflectionText,-180.36/-207.72/MixJail/7.6/white,-207.72/-270/MixAgent/17.3/ReflectionText}
+      \def\legend{MixDark/Single-turn,MixLight/Multi-turn,MixJail/Jailbreak,MixAgent/Agentic tool use}
+    \fi
+    \node[anchor=base,font=\normalsize\bfseries] at (0,0) {\stagetitle};
+    \begin{scope}[shift={(0,-2.25)}]
+      \foreach \a/\b/\c/\v/\tone in \slices {
+        \filldraw[fill=\c,draw=white,line width=1pt]
+          (0,0) -- (\a:1.85) arc[start angle=\a,end angle=\b,radius=1.85] -- cycle;
+        \pgfmathsetmacro{\mid}{(\a+\b)/2}
+        \node[text=\tone,font=\normalsize] at (\mid:1.24) {\v\%};
+      }
+    \end{scope}
+    \foreach \c/\label [count=\i from 0] in \legend {
+      \pgfmathsetmacro{\y}{-4.52-.42*\i}
+      \fill[\c] (-2.35,\y-.02) rectangle (-2.19,\y+.14);
+      \node[anchor=base west,font=\small] at (-2.00,\y) {\label};
+    }
+    \end{scope}
+  }
+\end{tikzpicture}
+\endgroup

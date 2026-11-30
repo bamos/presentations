@@ -1,0 +1,26 @@
+% Beam's group-feedback flow with illustrative binary rewards.
+% Illustrate centered rewards without standard-deviation normalization.
+\begin{tikzpicture}[
+  box/.style={draw=black!45,fill=black!3,rounded corners=6pt,
+    line width=1.1pt,align=center,inner sep=8pt},
+  flow/.style={-{Latex[length=2.5mm]},line width=1.1pt,draw=black!60}]
+\node[box,text width=2cm,minimum height=1cm] (prompt) at (1.2,0)
+  {Prompt $x$};
+\node[box,draw=Accent,fill=Pale,minimum width=5.9cm,minimum height=2.8cm]
+  (group) at (6.6,0) {};
+\node[font=\bfseries] at (6.6,1.78) {Group-based advantage estimation};
+\node[font=\small] at (5.25,.95) {Sample};
+\node[font=\small] at (7.95,.95) {Reward $r_i$};
+\draw[black!20] (3.95,.65) -- (9.25,.65);
+\foreach \i/\reward/\shade in {1/0/ReflectionText,2/1/ReflectionGreen,3/1/ReflectionGreen,4/0/ReflectionText}{
+  \pgfmathsetmacro{\rowy}{.74-.44*\i}
+  \node at (5.25,\rowy) {$y_{\i}$};
+  \node[text=\shade] at (7.95,\rowy) {$\reward$};
+}
+\node[box,text width=2.8cm,minimum height=1.3cm] (update) at (12.35,0)
+  {\textbf{Policy update}};
+\draw[flow] (prompt) -- (group);
+\draw[flow] (group) -- node[above=.12cm] {$\tilde A_i$} (update);
+\node at (6.6,-2.02)
+  {$\tilde A_i = r_i - \frac{1}{G}\sum_{j=1}^{G} r_j$};
+\end{tikzpicture}

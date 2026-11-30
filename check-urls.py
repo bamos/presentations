@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from html import unescape
 import re
 import socket
 import sys
+import time
 from pathlib import Path
 from typing import Iterable, Tuple
 from urllib.parse import urlparse
@@ -20,8 +22,9 @@ except ModuleNotFoundError:  # pragma: no cover - PyYAML optional
 ROOT = Path(__file__).resolve().parent
 PRESENTATIONS_DIR = ROOT / "_presentations"
 FRONT_MATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*", re.DOTALL)
-URL_PATTERN = re.compile(r"https?://[^\s)\]>]+", re.IGNORECASE)
+URL_PATTERN = re.compile(r"https?://[^\s)\]<>\"']+", re.IGNORECASE)
 URL_TIMEOUT = 10
+RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 DEFAULT_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) "
@@ -75,14 +78,15 @@ def parse_front_matter(path: Path):
 
 def extract_urls(value: str) -> list[str]:
     urls = []
-    for match in URL_PATTERN.findall(value):
+    for match in URL_PATTERN.findall(unescape(value)):
         cleaned = match.rstrip(".,);]")
         urls.append(cleaned)
     return urls
 
 
-def check_url_target(url: str) -> Tuple[bool, str]:
-    for method in ("HEAD", "GET"):
+def check_url_target(url: str) -> Tuple[bool | None, str]:
+    """Return True for reachable, False for broken, or None for a browser challenge."""
+    for attempt, method in enumerate(("HEAD", "GET", "GET", "GET")):
         try:
             req = url_request.Request(url, method=method, headers=DEFAULT_HEADERS)
             with url_request.urlopen(req, timeout=URL_TIMEOUT) as resp:
@@ -93,19 +97,29 @@ def check_url_target(url: str) -> Tuple[bool, str]:
                     return True, f"HTTP {status}"
                 return False, f"HTTP {status}"
         except url_error.HTTPError as exc:
-            status = getattr(exc, "code", None)
-            if status == 405 and method == "HEAD":
-                continue
-            if status is not None:
-                return False, f"HTTP {status}"
-            return False, "HTTP error"
-        except url_error.URLError as exc:
-            reason = exc.reason
+            exc.close()
+            info = f"HTTP {exc.code}"
+            if (
+                method == "GET" and exc.code == 403
+                and exc.headers.get("cf-mitigated") == "challenge"
+            ):
+                return None, "HTTP 403 browser challenge; verify manually"
+            retry = exc.code in RETRYABLE_STATUSES
+        except (url_error.URLError, TimeoutError) as exc:
+            reason = getattr(exc, "reason", exc)
+            retry = isinstance(reason, socket.timeout)
             if isinstance(reason, socket.timeout):
-                return False, "timeout"
-            if isinstance(reason, socket.gaierror):
-                return False, "DNS lookup failed"
-            return False, str(reason)
+                info = "timeout"
+            elif isinstance(reason, socket.gaierror):
+                info = "DNS lookup failed"
+            else:
+                info = str(reason)
+        if method == "HEAD":
+            continue  # Some sites reject HEAD even when GET works.
+        if retry and attempt < 3:
+            time.sleep(attempt)
+            continue
+        return False, info
     return False, "unknown error"
 
 
@@ -158,6 +172,7 @@ def _parse_simple_yaml(raw: str):
 
 def main() -> int:
     errors = defaultdict(list)
+    warnings = []
     checked = 0
     items_checked = 0
 
@@ -184,7 +199,9 @@ def main() -> int:
 
                 for target_url in url_targets:
                     ok, info = check_url_target(target_url)
-                    if not ok:
+                    if ok is None:
+                        warnings.append(f"{rel_post}: {key}: {target_url} --- {info}")
+                    elif not ok:
                         errors[str(rel_post)].append(
                             f"{key}: {target_url} --- {info}"
                         )
@@ -217,6 +234,9 @@ def main() -> int:
                         )
                     checked += 1
 
+    for warning in warnings:
+        print(f"Warning: {warning}", file=sys.stderr)
+
     if errors:
         total_posts = len(errors)
         total_issues = sum(len(items) for items in errors.values())
@@ -228,7 +248,8 @@ def main() -> int:
         print("\n".join(lines), file=sys.stderr)
         return 1
 
-    print(f"Checked {checked} references across {items_checked} presentations; all exist.")
+    result = f"{len(warnings)} unverified URLs; no errors" if warnings else "all exist"
+    print(f"Checked {checked} references across {items_checked} presentations; {result}.")
     return 0
 
 

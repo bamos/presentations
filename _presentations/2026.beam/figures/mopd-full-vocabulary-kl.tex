@@ -1,0 +1,52 @@
+% Adapted from Figure 31 of the Beam Model Technical Report.
+\resizebox{.94\linewidth}{!}{%
+  \begingroup
+  \colorlet{studentfill}{OPDStudentFill}
+  \colorlet{teacherfill}{OPDTeacherFill}
+  \colorlet{lossfill}{TrainerFill}
+  \begin{systemdiagram}[font=\fontsize{10}{12}\selectfont,
+    flow/.style={-{Latex[length=2mm,width=1.4mm]},line width=.9pt},
+    block/.style={draw=black,line width=.8pt},
+    label/.style={inner sep=2pt,align=center}]
+    \path[use as bounding box] (0,.4) rectangle (14.55,3.95);
+    \node[label] at (2.95,3.72) {Student logits};
+    \node[label] at (7.65,3.72) {Teacher logits};
+    \node[label] at (13.2,3.72) {Token-level KL};
+    \node[label,rotate=90] at (.2,1.85) {$N$ token positions};
+    \draw[black,line width=.6pt] (.68,.6) -- (.56,.6) -- (.56,3.1) -- (.68,3.1);
+
+    \draw[black,line width=.9pt,rounded corners=4pt]
+      (.9,1.36) rectangle (9.7,2.34);
+    \foreach \left/\shade in {1.05/studentfill,5.75/teacherfill} {
+      \draw[black,line width=.6pt] (\left,3.2) -- (\left,3.28)
+        -- ({\left+3.8},3.28) -- ({\left+3.8},3.2);
+      \node[label,fill=white] at ({\left+1.9},3.28) {$V$};
+      \foreach \base in {.6,2.4} {
+        \draw[block,dashed] (\left,\base) rectangle ({\left+3.8},{\base+.7});
+        \node[label] at ({\left+1.9},{\base+.35}) {$\vdots$};
+      }
+      \fill[\shade] (\left,1.5) rectangle ({\left+3.8},2.2);
+      \foreach \col in {1,...,7}
+        \draw[black!35,line width=.3pt]
+          ({\left+.475*\col},1.5) -- ({\left+.475*\col},2.2);
+      \foreach \row in {1,2}
+        \draw[black!35,line width=.3pt]
+          (\left,{1.5+.2333*\row}) -- ({\left+3.8},{1.5+.2333*\row});
+      \draw[block] (\left,1.5) rectangle ({\left+3.8},2.2);
+      \node[label,fill=\shade] at ({\left+1.9},1.85) {$C\times V$};
+    }
+    \draw[flow] (9.7,1.85) -- (12.7,1.85);
+    \node[label] at (11.2,2.13) {rowwise KL};
+    \node[label] at (11.2,1.56) {$C$ values};
+    \foreach \base in {.6,1.5,2.4} {
+      \ifdim\base pt=1.5pt
+        \fill[lossfill] (12.8,\base) rectangle (13.6,{\base+.7});
+      \fi
+      \draw[block] (12.8,\base) rectangle (13.6,{\base+.7});
+      \foreach \row in {1,2}
+        \draw[black!50,line width=.4pt]
+          (12.8,{\base+.2333*\row}) -- (13.6,{\base+.2333*\row});
+    }
+  \end{systemdiagram}
+  \endgroup
+}

@@ -1,0 +1,46 @@
+% Per-context value computations, not gradient surrogates. Top-k selects the
+% same student-chosen vocabulary entries for both distributions.
+\definecolor{KLSampled}{HTML}{477DA7}
+\definecolor{KLTopK}{HTML}{8563A6}
+\begin{tikzpicture}[remember picture,
+  row/.style={rounded corners=7pt,line width=.85pt},
+  labeltext/.style={inner sep=0pt,align=left,font=\small},
+  flow/.style={-{Latex[length=2.0mm]},draw=black!50,line width=.85pt}]
+% Preserve all three columns: method and summary, selection, then result.
+\path[use as bounding box] (0,.12) rectangle (14.7,-4.95);
+\foreach \top/\accent in {0/KLSampled,-1.75/KLTopK,-3.5/ReflectionGreen} {
+  \draw[row,draw=\accent!65,fill=\accent!4]
+    (0,\top) rectangle (14.7,\top-1.45);
+  \draw[\accent!25,line width=.6pt] (3.30,\top-.23) -- (3.30,\top-1.22);
+  \ifdim\top pt>-3pt
+    \draw[flow] (5.90,\top-.725) -- (6.40,\top-.725);
+  \fi
+}
+\node[labeltext,anchor=west,font=\small\bfseries,text=ReflectionText]
+  at (.30,-.425) {Student-sampled};
+\node[labeltext,anchor=west] at (.30,-.975)
+  {\detail{Monte Carlo estimate}};
+\node[labeltext,align=center] at (4.65,-.725) {Sample $y\sim p_\theta$};
+\node[labeltext,align=center] at (10.55,-.725)
+  {$\displaystyle\log p_\theta(y)-\log p_T(y)$};
+
+\node[labeltext,anchor=west,font=\small\bfseries,text=ReflectionText]
+  at (.30,-2.175) {Top-$k$};
+\node[labeltext,anchor=west] at (.30,-2.725)
+  {\detail{Truncate vocabulary}};
+\node[labeltext,align=center] at (4.65,-2.175) {Select top $k$};
+\node[labeltext,align=center] at (4.65,-2.725)
+  {$\mathcal V_k=\operatorname{TopK}(p_\theta)$};
+\node[labeltext,align=center] at (10.55,-2.475)
+  {$\displaystyle\sum_{y\in\mathcal V_k}p_\theta(y)\left[\log p_\theta(y)-\log p_T(y)\right]
+    +\tikzmarknode[inner sep=0pt,outer sep=0pt]{kltailmass}{\color{NoteGray}\rho_\theta\log\frac{\rho_\theta}{\rho_T}}$};
+\node[overlay,anchor=north,inner sep=0pt,font=\tiny,text=NoteGray]
+  at ([yshift=-.05cm]kltailmass.south) {(tailmass)};
+
+\node[labeltext,anchor=west,font=\small\bfseries,text=ReflectionText]
+  at (.30,-3.925) {Full vocabulary};
+\node[labeltext,anchor=west] at (.30,-4.475)
+  {\detail{Sum over every token}};
+\node[labeltext,align=center] at (8.95,-4.225)
+  {$\displaystyle\sum_{y\in\mathcal V}p_\theta(y)\left[\log p_\theta(y)-\log p_T(y)\right]$};
+\end{tikzpicture}

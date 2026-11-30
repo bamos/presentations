@@ -1,0 +1,62 @@
+% Rollout timing is schematic; transfer ticks are markers, not duration bars.
+% Trainer segments use estimated matmul FLOPs, not measured elapsed time.
+% Report: d=5,120, V=151,936; use the rounded P=23B active-parameter proxy.
+% Teacher projection + backward recomputation: 4dV / (6P + 4dV) = 2.2051%.
+\begin{scope}[
+ label/.style={anchor=east,font=\small},
+ phase/.style={draw=white,line width=1pt,rounded corners=2pt},
+ annotation/.style={-{Latex[length=1.2mm,width=.9mm]},
+   draw=black!55,line width=.45pt},
+ tinylabel/.style={font=\scriptsize,align=center}]
+\colorlet{Gen}{OPDStudentFill}
+\colorlet{Annotate}{OPDTeacherFill}
+\definecolor{Transfer}{HTML}{7E897E}
+\colorlet{Update}{TrainerFill}
+\colorlet{Reconstruct}{TrainerAccent}
+% Compute in billions to stay within PGF's numerical range.
+\pgfmathsetmacro{\headflops}{4*.77791232}
+\pgfmathsetmacro{\stepflops}{6*23+\headflops}
+\pgfmathsetmacro{\reconstructwidth}{2.15*\headflops/\stepflops}
+\pgfmathsetmacro{\reconstructstart}{2.15*2*23/\stepflops}
+\pgfmathsetmacro{\reconstructend}{\reconstructstart+\reconstructwidth}
+\pgfmathsetmacro{\reconstructmid}{\reconstructstart+.5*\reconstructwidth}
+\foreach \name/\y/\x/\len in {Rollout A/0/0/5.1,Rollout B/-.65/1.0/5.7,Rollout C/-1.3/2.0/5.5}{
+ \node[label] at (-.25,\y+.28) {\name};
+ \path[phase,fill=Gen] (\x,\y) rectangle (\x+\len,\y+.58);
+ \path[phase,fill=Annotate] (\x+\len,\y) rectangle (\x+\len+1.45,\y+.58);
+ \ifdefined\opdasyncintro\else
+  \draw[Transfer,line width=.8pt] (\x+\len+1.45,\y+.04) -- (\x+\len+1.45,\y+.54);
+ \fi
+}
+\node[tinylabel] at (2.55,.28) {Student generation};
+\node[tinylabel] at (5.825,.28) {Teacher};
+\ifdefined\opdasyncintro\else
+ \draw[annotation] (6.55,.9) -- (6.55,.57);
+ \node[anchor=south east,font=\scriptsize,inner sep=0pt] (opdtransportlabel) at (9.2,1.00)
+  {1. Efficient hidden-state transport};
+\fi
+\node[label] at (-.25,-1.78) {Trainer};
+\foreach \x/\step in {0/{Step $N$},2.35/{$N+1$},4.7/{$N+2$},7.05/{$N+3$}}{
+ \path[fill=Update,rounded corners=1pt] (\x,-2.08) rectangle (\x+2.15,-1.48);
+ \ifdefined\opdasyncintro
+  \node[tinylabel] at (\x+1.075,-1.78) {\step};
+ \else
+  % Group the loss work between the student forward (2P) and backward (4P).
+  % The narrow slice includes teacher projection and loss-backward recomputation.
+  \begin{scope}
+   \clip[rounded corners=1pt] (\x,-2.08) rectangle (\x+2.15,-1.48);
+   \fill[Reconstruct] (\x+\reconstructstart,-2.08) rectangle (\x+\reconstructend,-1.48);
+  \end{scope}
+  \node[tinylabel] at ({\x+.5*(\reconstructend+2.15)},-1.78) {\step};
+ \fi
+}
+% The peer annotations use equal-length vertical arrows pointing to their costs.
+% Keep the compute label below the trainer, clear of the rollout rows.
+\ifdefined\opdasyncintro\else
+ \draw[annotation] (\reconstructmid,-2.46) -- (\reconstructmid,-2.13);
+ \node[anchor=west,font=\scriptsize,inner sep=0pt] (opdcomputelabel) at (-.15,-2.68)
+  {2. Efficient KL computation};
+\fi
+\draw[-{Latex[length=2mm]},black!50] (6.4,-2.68) -- (9.55,-2.68)
+ node[right,font=\small] {Time};
+\end{scope}

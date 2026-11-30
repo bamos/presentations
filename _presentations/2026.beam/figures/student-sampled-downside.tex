@@ -1,0 +1,17 @@
+% Keep the sampled-score diagram fixed beneath a quiet, tilted caution band.
+\begin{tikzpicture}[remember picture,overlay]
+\definecolor{SampleCaution}{HTML}{B34B50}
+\fill[white,opacity=.68]
+  ([yshift=-1.55cm]current page.north west)
+  rectangle ([yshift=.85cm]current page.south east);
+\node[anchor=center,rotate=-4,draw=SampleCaution!85,
+  fill=SampleCaution!8,rounded corners=4pt,line width=1pt,
+  inner xsep=.40cm,inner ysep=.35cm]
+  at ([yshift=-.35cm]current page.center)
+  {\begin{minipage}{12.6cm}
+    \centering
+    {\Large\normalfont\raisebox{-.16em}{\cautionsymbol}\enspace Downside: high variance\par}
+    \vspace{.17cm}
+    {\large And needs importance weighting in async setups\par}
+  \end{minipage}};
+\end{tikzpicture}

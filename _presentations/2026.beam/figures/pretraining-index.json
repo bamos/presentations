@@ -1,0 +1,134 @@
+{
+  "source": "https://eliebak.com/pretraining-index",
+  "version": "v0",
+  "provenance": "Pre-training index snapshot, November 27, 2026",
+  "metric": "Bits per byte",
+  "lower_is_better": true,
+  "sources": 277,
+  "weights_percent": {
+    "Code": 25,
+    "Math and science": 10,
+    "Systems writing": 10,
+    "Ideas writing": 5,
+    "Uncheatable Eval": 50
+  },
+  "selection": "Selected models, retaining the index ordering",
+  "models": [
+    {
+      "name": "Kimi K3.1 Pro",
+      "bpb": 0.392,
+      "post_trained": true
+    },
+    {
+      "name": "Kimi K3",
+      "bpb": 0.396,
+      "post_trained": true
+    },
+    {
+      "name": "DeepSeek V4 Pro Base",
+      "bpb": 0.427,
+      "post_trained": false
+    },
+    {
+      "name": "Muse Spark Open",
+      "bpb": 0.436,
+      "post_trained": true
+    },
+    {
+      "name": "ERNIE 5.5 Flash Base",
+      "bpb": 0.438,
+      "post_trained": false
+    },
+    {
+      "name": "Reflection Beam 1.0",
+      "bpb": 0.442,
+      "post_trained": true
+    },
+    {
+      "name": "Inkling 2 Small",
+      "bpb": 0.447,
+      "post_trained": true
+    },
+    {
+      "name": "DeepSeek V4 Flash Base",
+      "bpb": 0.457,
+      "post_trained": false
+    },
+    {
+      "name": "Marin Mochi 535B (final)",
+      "bpb": 0.458,
+      "post_trained": false
+    },
+    {
+      "name": "DeepSeek V4.1 Flash (1017)",
+      "bpb": 0.458,
+      "post_trained": true
+    },
+    {
+      "name": "Nemotron 3 Ultra Base",
+      "bpb": 0.462,
+      "post_trained": false
+    },
+    {
+      "name": "GLM-5.3 Flash",
+      "bpb": 0.472,
+      "post_trained": true
+    },
+    {
+      "name": "Nemotron 3.5 Super VL Base",
+      "bpb": 0.493,
+      "post_trained": false
+    },
+    {
+      "name": "Nemotron 3 Super Base",
+      "bpb": 0.497,
+      "post_trained": false
+    },
+    {
+      "name": "Gemma 4 31B",
+      "bpb": 0.505,
+      "post_trained": true
+    },
+    {
+      "name": "Mistral Large 4",
+      "bpb": 0.52,
+      "post_trained": true
+    },
+    {
+      "name": "Muse Glimmer 30B",
+      "bpb": 0.521,
+      "post_trained": true
+    },
+    {
+      "name": "Gemma 4 26B-A4B",
+      "bpb": 0.526,
+      "post_trained": true
+    },
+    {
+      "name": "Qwen3.8-Flash-Next",
+      "bpb": 0.536,
+      "post_trained": true
+    },
+    {
+      "name": "Inkling 2 Mini",
+      "bpb": 0.543,
+      "post_trained": true
+    },
+    {
+      "name": "Nemotron 3 Nano Base",
+      "bpb": 0.576,
+      "post_trained": false
+    },
+    {
+      "name": "OLMo 3 32B",
+      "bpb": 0.579,
+      "post_trained": false
+    },
+    {
+      "name": "Marin 32B base",
+      "bpb": 0.581,
+      "post_trained": false
+    }
+  ],
+  "settings": "Default index weights; memorization drop threshold 2; all sources; all models; no near-copy variant"
+}

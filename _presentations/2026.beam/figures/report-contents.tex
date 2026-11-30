@@ -1,0 +1,185 @@
+% Numbered contents of the Beam Model Technical Report.
+% Includes all 150 section/subsection/subsubsection entries; omits page numbers.
+% This is a dense view of the report's breadth, not the talk's three-part roadmap.
+\begingroup
+\setlength{\columnsep}{9pt}
+\setlength{\multicolsep}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+\fontsize{3.8}{4.3}\selectfont
+\interlinepenalty=10000
+\raggedright
+\newcommand{\reportentry}[3]{%
+  \ifnum#1=1\relax\par\vspace{1.5pt}\fi
+  \begingroup
+  \ifnum#1=1\relax
+    \fontsize{5.2}{6.0}\selectfont\bfseries\color{ReflectionGreen}%
+    \leftskip=0pt\hangindent=8pt
+    \noindent\makebox[8pt][l]{#2}#3\par
+  \else
+    \ifnum#1=2\relax
+      \fontsize{4.1}{4.6}\selectfont\bfseries\color{black!80}%
+      \leftskip=2pt\hangindent=12pt
+      \noindent\makebox[12pt][l]{#2}#3\par
+    \else
+      \fontsize{3.8}{4.3}\selectfont\color{black!70}%
+      \leftskip=4pt\hangindent=16pt
+      \noindent\makebox[16pt][l]{#2}#3\par
+    \fi
+  \fi
+  \endgroup
+  \ifnum#1<3\relax\nopagebreak\fi}
+\begin{multicols}{4}
+\reportentry{1}{1}{Introduction}
+\reportentry{1}{2}{Pretraining}
+\reportentry{2}{2.1}{Recipe}
+\reportentry{3}{2.1.1}{Model Architecture}
+\reportentry{3}{2.1.2}{Training Recipe}
+\reportentry{3}{2.1.3}{Scaling Methodology}
+\reportentry{2}{2.2}{Data}
+\reportentry{3}{2.2.1}{Web Data Curation}
+\reportentry{3}{2.2.2}{Code Data Curation}
+\reportentry{3}{2.2.3}{STEM and PDF Data Curation}
+\reportentry{3}{2.2.4}{Deduplication and Decontamination}
+\reportentry{3}{2.2.5}{Data Materialization and Packing}
+\reportentry{1}{3}{Midtraining}
+\reportentry{2}{3.1}{Optimization}
+\reportentry{2}{3.2}{Mixture-of-Experts (MoE) Training Health}
+\reportentry{2}{3.3}{Sequence Packing}
+\reportentry{2}{3.4}{Data Ablation Methodology}
+\reportentry{2}{3.5}{Stage 1 Data}
+\reportentry{3}{3.5.1}{STEM and Other Niche Knowledge}
+\reportentry{3}{3.5.2}{Competitive Programming}
+\reportentry{3}{3.5.3}{Software Engineering (SWE)}
+\reportentry{3}{3.5.4}{Terminal Use}
+\reportentry{2}{3.6}{Stage 2 Data}
+\reportentry{1}{4}{Post-Training}
+\reportentry{2}{4.1}{Agentic Expert}
+\reportentry{3}{4.1.1}{Supervised Fine-Tuning}
+\reportentry{3}{4.1.2}{High-Compute Reinforcement Learning}
+\reportentry{3}{4.1.3}{RL Task Curation Principles}
+\reportentry{3}{4.1.4}{Deduplication and Decontamination}
+\reportentry{3}{4.1.5}{Software Engineering (SWE)}
+\reportentry{3}{4.1.6}{Terminal Use}
+\reportentry{3}{4.1.7}{Math and Science}
+\reportentry{3}{4.1.8}{Competitive Coding}
+\reportentry{3}{4.1.9}{Web Search}
+\reportentry{3}{4.1.10}{Professional Knowledge Work}
+\reportentry{3}{4.1.11}{General Tool Use}
+\reportentry{2}{4.2}{Alignment Teacher: Aligning a Model to Human Values}
+\reportentry{3}{4.2.1}{Objectives}
+\reportentry{3}{4.2.2}{Supervised Fine-Tuning}
+\reportentry{3}{4.2.3}{RL Training}
+\reportentry{3}{4.2.4}{Evaluation Methodology}
+\reportentry{2}{4.3}{Merging Experts with On-Policy Distillation}
+\reportentry{3}{4.3.1}{Defining the Distillation Objective}
+\reportentry{3}{4.3.2}{Implementing Full-Vocabulary Distillation in an Asynchronous RL System}
+\reportentry{3}{4.3.3}{Training Recipe and Details}
+\reportentry{3}{4.3.4}{Results on Merged Model}
+\reportentry{2}{4.4}{RL Infrastructure}
+\reportentry{3}{4.4.1}{Architecture}
+\reportentry{3}{4.4.2}{Production Experience}
+\reportentry{2}{4.5}{Quantization}
+\reportentry{3}{4.5.1}{FP8}
+\reportentry{3}{4.5.2}{NVFP4}
+\reportentry{3}{4.5.3}{Quantization Results}
+\reportentry{3}{4.5.4}{Quantization Performance}
+\reportentry{2}{4.6}{Speculative Decoding}
+\reportentry{3}{4.6.1}{Architecture}
+\reportentry{3}{4.6.2}{Training Data}
+\reportentry{3}{4.6.3}{Training Mostly at Short Context}
+\reportentry{3}{4.6.4}{Sizing for Serving Speed}
+\reportentry{3}{4.6.5}{Results}
+\reportentry{1}{5}{Evaluations}
+\reportentry{2}{5.1}{Post-Trained Model Evaluations}
+\reportentry{3}{5.1.1}{Agentic Coding and Terminal Use}
+\reportentry{3}{5.1.2}{Mathematics and Science}
+\reportentry{3}{5.1.3}{Tool Use and Search}
+\reportentry{3}{5.1.4}{General Capabilities}
+\reportentry{2}{5.2}{Base Model Evaluations}
+\reportentry{1}{6}{Infrastructure Approach}
+\reportentry{2}{6.1}{Introduction}
+\reportentry{2}{6.2}{Design Principles and System Architecture}
+\reportentry{3}{6.2.1}{Design Principles}
+\reportentry{3}{6.2.2}{Training Components and Their Interactions}
+\reportentry{2}{6.3}{Compute Fleet and Workload Placement}
+\reportentry{3}{6.3.1}{Compute Fleet and Deployment Footprint}
+\reportentry{3}{6.3.2}{Hardware Topology and Interconnects}
+\reportentry{3}{6.3.3}{Topology-Aware Placement and Spare Capacity}
+\reportentry{3}{6.3.4}{GPU Scheduling with Internal Scheduler}
+\reportentry{2}{6.4}{Efficient Model Execution}
+\reportentry{3}{6.4.1}{Training Framework and Parallelism}
+\reportentry{3}{6.4.2}{Training Data Loading}
+\reportentry{3}{6.4.3}{Kernel Selection and Compute Optimization}
+\reportentry{3}{6.4.4}{Compute--Communication Overlap}
+\reportentry{3}{6.4.5}{Numerical Precision and Stability}
+\reportentry{3}{6.4.6}{Inference and Judge Execution}
+\reportentry{2}{6.5}{Performance}
+\reportentry{2}{6.6}{Goodput}
+\reportentry{3}{6.6.1}{Sandbox Architecture and Lifecycle}
+\reportentry{3}{6.6.2}{Multi-Cluster Sandbox Placement}
+\reportentry{3}{6.6.3}{Image Delivery and Cache Reuse}
+\reportentry{3}{6.6.4}{Multi-Container Task Support}
+\reportentry{3}{6.6.5}{Controlled Network Access}
+\reportentry{2}{6.7}{Fault Recovery}
+\reportentry{3}{6.7.1}{Failure Modes and Recovery}
+\reportentry{3}{6.7.2}{Node Health, Repair, and Certification}
+\reportentry{3}{6.7.3}{Asynchronous Checkpointing}
+\reportentry{3}{6.7.4}{Local Inference Recovery}
+\reportentry{3}{6.7.5}{Rollout Preservation and Retry}
+\reportentry{3}{6.7.6}{Trainer Recovery and Restart Optimization}
+\reportentry{2}{6.8}{Operations}
+\reportentry{3}{6.8.1}{Onboarding New Hardware and Kernels}
+\reportentry{3}{6.8.2}{Launch Preparation}
+\reportentry{3}{6.8.3}{Sustaining Multi-Week Runs}
+\reportentry{2}{6.9}{Observability}
+\reportentry{3}{6.9.1}{Model-Health Telemetry}
+\reportentry{3}{6.9.2}{Efficient Metric Collection and Storage}
+\reportentry{3}{6.9.3}{Continuous Execution Tracing}
+\reportentry{1}{7}{Safety}
+\reportentry{2}{7.1}{Introduction}
+\reportentry{2}{7.2}{Safety Training}
+\reportentry{3}{7.2.1}{Safety Pretraining Data Filtering}
+\reportentry{3}{7.2.2}{Safety Post-Training SFT}
+\reportentry{3}{7.2.3}{Safety Post-Training RL}
+\reportentry{2}{7.3}{Systemic Risk Evaluations}
+\reportentry{3}{7.3.1}{Biological Weapons}
+\reportentry{3}{7.3.2}{Chemical Weapons}
+\reportentry{3}{7.3.3}{Loss of Control}
+\reportentry{3}{7.3.4}{Cyber Offense}
+\columnbreak % Keep this heading with its two evaluation entries.
+\reportentry{2}{7.4}{Iris Safety Evaluations}
+\reportentry{3}{7.4.1}{Conversational ISE}
+\reportentry{3}{7.4.2}{Agentic ISE}
+\reportentry{2}{7.5}{Prompt Injection}
+\reportentry{3}{7.5.1}{Evaluation Setup}
+\reportentry{3}{7.5.2}{Findings}
+\reportentry{2}{7.6}{Child Safety}
+\reportentry{3}{7.6.1}{Child Safety Policies}
+\reportentry{3}{7.6.2}{Child Safety Evaluations}
+\reportentry{2}{7.7}{Predeployment Third Party Assurance Evaluations}
+\reportentry{3}{7.7.1}{Gray Swan Adversarial Robustness (Shade)}
+\reportentry{3}{7.7.2}{Gray Swan IPI Arena: Prompt Injection}
+\reportentry{3}{7.7.3}{Gray Swan Public IPI Black Challenge Bug Bounty}
+\reportentry{3}{7.7.4}{Gray Swan Reward Hacking Bench}
+\reportentry{3}{7.7.5}{Irregular Independent Cyber External Evaluation}
+\reportentry{3}{7.7.6}{External Red Teaming}
+\reportentry{3}{7.7.7}{Internal Human and Automated Red Teaming}
+\reportentry{2}{7.8}{Safety Conclusion}
+\reportentry{1}{8}{Conclusion}
+\reportentry{1}{9}{Contributors}
+\reportentry{1}{}{References}
+\reportentry{1}{A}{Hyperparameter Tuning}
+\reportentry{2}{A.1}{Effective Learning Rate}
+\reportentry{2}{A.2}{Steady State Parameters Norm}
+\reportentry{2}{A.3}{Tuning the Peak Learning Rate and Weight Decay}
+\reportentry{1}{B}{AdamC Time Scale}
+\reportentry{2}{B.1}{Background and Motivation}
+\reportentry{2}{B.2}{Dynamics of Weight Norms}
+\reportentry{2}{B.3}{Equilibrium Analysis}
+\reportentry{2}{B.4}{Convergence to Equilibrium}
+\reportentry{3}{B.4.1}{Time Invariant Schedule}
+\reportentry{3}{B.4.2}{Time Varying Schedule}
+\reportentry{1}{C}{Web Quality Signals}
+\end{multicols}
+\endgroup

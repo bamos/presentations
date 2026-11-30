@@ -1,0 +1,22 @@
+% The annotated timeline introduces both costs; these detail slides use the
+% same horizontal navigation geometry as the compact RL pieces.
+\newcommand{\fullvocabpiece}[2]{%
+  \begin{tikzpicture}[remember picture,overlay]
+  \begin{scope}[shift={([xshift=.65cm,yshift=-1.65cm]current page.north west)}]
+    \draw[black!18,line width=.6pt] (0,-.60) -- (14.7,-.60);
+    \foreach \i/\topic/\x in {
+      1/{1. Efficient hidden-state transport}/3.675,
+      2/{2. Efficient KL computation}/11.025}{%
+      \ifnum#1=\i\relax\def\piecetone{ReflectionGreen!65!gray}%
+      \else\def\piecetone{black!30}\fi
+      \node[anchor=base,inner sep=0pt,text=\piecetone,
+        font=\small\bfseries] (fullvocab-tab-\i) at (\x,-.25) {\topic};
+      \ifnum#1=\i\relax
+        \draw[ReflectionGreen!65!gray,line width=2pt]
+          (fullvocab-tab-\i.west |- 0,-.60) -- (fullvocab-tab-\i.east |- 0,-.60);
+      \fi
+    }
+    \node[anchor=north west,inner sep=0pt] at (0,-.85)
+      {\begin{minipage}[t][5.40cm][c]{14.7cm}\centering\small#2\end{minipage}};
+  \end{scope}
+  \end{tikzpicture}}

@@ -1,0 +1,1235 @@
+\pdfminorversion=7
+% One authoring source for both outputs. Edit each \talkslide and its \speak here.
+% `make` builds beam-presentation.pdf, then speaker-notes.pdf using slide labels.
+% Figures and prose share this sequence; no manually maintained page numbers.
+\newif\ifnotesedition
+\ifdefined\speakerscript\noteseditiontrue\fi
+\ifnotesedition
+  \documentclass[11pt,a4paper]{article}
+  \usepackage[hyperref]{beamerarticle}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern,microtype}
+  \usepackage[margin=.8in]{geometry}
+  \usepackage{fancyhdr,needspace,xr}
+  \externaldocument[deck-]{build/beam-presentation}
+  \setjobnamebeamerversion{build/beam-presentation}
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{.65em}
+  \setlength{\emergencystretch}{2em}
+  \clubpenalty=10000
+  \widowpenalty=10000
+  \setcounter{tocdepth}{2}
+  \makeatletter
+  \let\originalcontentssection\l@section
+  \renewcommand{\l@section}[2]{\Needspace{3\baselineskip}\originalcontentssection{#1}{#2}}
+  \makeatother
+  \pagestyle{fancy}\fancyhf{}
+  \fancyhead[L]{\small Post-training Beam}
+  \fancyhead[R]{\small Speaker outline and notes}
+  \fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+  \hypersetup{hidelinks,linktoc=all}
+\else
+  \documentclass[11pt,t,aspectratio=169]{beamer}
+  \usepackage{lmodern}
+  \makeatletter\def\input@path{{styles/}}\makeatother
+  \usepackage{beamerthemebasic}
+  \hyphenpenalty=10000
+  \exhyphenpenalty=10000
+\fi
+\usepackage{booktabs,tabularx,tikz,amsmath,amssymb,multicol,etoolbox}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,tikzmark}
+\definecolor{NoteGray}{HTML}{8A8A8A}
+\definecolor{ReflectionGreen}{HTML}{1E3207}
+\definecolor{ReflectionText}{HTML}{404040}
+% Shared student/teacher palette, matching the full-vocabulary tile figure.
+\definecolor{OPDStudent}{HTML}{477DA7}
+\definecolor{OPDTeacher}{HTML}{528873}
+\definecolor{OPDStudentFill}{HTML}{DDE8F5}
+\definecolor{OPDTeacherFill}{HTML}{DCEFE7}
+\definecolor{TrainerAccent}{HTML}{A77E45}
+\definecolor{TrainerFill}{HTML}{F6EBD9}
+\definecolor{OutlineInk}{HTML}{404040}
+\definecolor{OutlineMuted}{HTML}{8A8A8A}
+\newcommand{\detail}[1]{{\fontsize{9}{11}\selectfont\color{NoteGray}#1}}
+\DeclareRobustCommand{\cautionsymbol}{%
+  \begin{tikzpicture}[x=1em,y=1em,baseline=-.05em]
+    \path[draw=orange!65!black,fill=yellow!40,line width=.5pt,rounded corners=.3pt]
+      (0,0) -- (.95,0) -- (.475,.82) -- cycle;
+    \node[anchor=center,inner sep=0pt,text=orange!65!black,
+      font=\sffamily\bfseries\fontsize{7}{7}\selectfont] at (.475,.30) {!};
+  \end{tikzpicture}}
+\newcommand{\presentationslink}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=base west,inner sep=0pt,text=#1]
+      at ([xshift=.65cm,yshift=.52cm]current page.south west)
+      {\href{https://bamos.github.io/presentations}{%
+        \begin{tikzpicture}[baseline=(website.base),draw=#1,line width=.55pt]
+          \node[anchor=base west,inner sep=0pt,font=\fontsize{9}{11}\selectfont\ttfamily]
+            (website) at (.42,0) {bamos.github.io/presentations};
+          \draw (.13,.1) circle (.13cm);
+          \draw (.13,.1) ellipse (.05cm and .13cm);
+          \draw (0,.1) -- (.26,.1);
+        \end{tikzpicture}}};
+  \end{tikzpicture}}
+\DeclareRobustCommand{\handshakeemoji}{\raisebox{-.12em}{\includegraphics[height=.85em]{assets/handshake-emoji.png}}}
+\DeclareRobustCommand{\chartgoingupemoji}{\raisebox{-.10em}{\includegraphics[height=.85em]{assets/chart-going-up-emoji.pdf}}}
+\pdfstringdefDisableCommands{\def\chartgoingupemoji{}}
+\input{figures/talk-overview.tex}
+\input{figures/posttraining-pieces.tex}
+\input{figures/full-vocab-pieces.tex}
+\input{figures/two-column-comparison.tex}
+\title{Post-training Beam}
+\author{Brandon Amos}
+\date{}
+\ifnotesedition
+  \makeatletter
+  \hypersetup{pdftitle={\@title},pdfauthor={\@author}}
+  \makeatother
+\fi
+\newenvironment{systemdiagram}[1][]{\begin{tikzpicture}[#1]}{\end{tikzpicture}}
+\input{styles/references.tex}
+\newcommand{\slideannotation}[1]{\par\smallskip{\scriptsize\color{NoteGray}#1\par}}
+\newcommand{\evaluationchart}[1]{\centering\includegraphics[width=\linewidth,height=6.1cm,keepaspectratio]{build/figures/#1.pdf}}
+\newcommand{\stageflow}[3]{%
+  \begin{center}\begin{tikzpicture}[
+    box/.style={draw=black!55,fill=black!3,rounded corners=6pt,line width=1pt,
+      text width=.245\linewidth,minimum height=1.4cm,align=center,inner sep=6pt},
+    flow/.style={-{Latex[length=2.2mm]},line width=1pt}]
+    \node[box] (a) at (0,0) {#1};
+    \node[box] (b) at (.34\linewidth,0) {#2};
+    \node[box] (c) at (.68\linewidth,0) {#3};
+    \draw[flow] (a) -- (b);\draw[flow] (b) -- (c);
+  \end{tikzpicture}\end{center}}
+\newcommand{\pendingportion}{}
+\newcommand{\talksection}[1]{%
+  \ifnotesedition
+    \gdef\pendingportion{#1}%
+  \else\section{#1}\fi}
+% Stable label, title, timing, speaker-outline point, slide contents.
+\newcommand{\talkslide}[5]{%
+  \ifnotesedition
+    \par\medskip\begin{minipage}{\linewidth}
+    \ifx\pendingportion\empty\else
+      \phantomsection\addcontentsline{toc}{section}{\pendingportion}%
+      \global\let\pendingportion\empty
+    \fi
+    \phantomsection\addcontentsline{toc}{subsection}{\ref*{deck-#1}. #2}%
+    {\small\color{NoteGray}#3\par}
+    {\Large\bfseries Slide \ref*{deck-#1}. #2\par}\smallskip
+    {\small\textbf{Speaker outline:} #4\par}\medskip
+    \includeslide[width=\linewidth]{#1}%
+    \end{minipage}\par
+  \else
+    \begingroup
+    \resetframereferences
+    \ifboolexpr{test {\ifstrequal{#1}{about-me}} or
+      test {\ifstrequal{#1}{tasks-roadmap}} or test {\ifstrequal{#1}{rl-roadmap}} or
+      test {\ifstrequal{#1}{opd-roadmap}} or test {\ifstrequal{#1}{closing}}}
+      {\setbeamertemplate{footline}{}}{}%
+    \begin{frame}[label=#1]{#2}\relax#5\end{frame}%
+    \endgroup
+  \fi}
+\newcommand{\speak}[1]{\ifnotesedition\nobreak\medskip#1\par\fi}
+\ifdefined\previewframes
+  \expandafter\includeonlyframes\expandafter{\previewframes}
+\fi
+\begin{document}
+\ifnotesedition
+  {\huge\bfseries Post-training Beam\par}
+  Brandon Amos / Reflection\par
+  {\small\setlength{\parskip}{0pt}\tableofcontents}
+  \bigskip
+  Each entry contains the actual slide, a short speaker outline, and the spoken draft.
+  Rehearsal target: 45 minutes of presentation. Opening: 8 minutes; task curation and generation: 14; RL at scale: 14; Merging models with on-policy distillation: 8; closing: 1.
+\else
+  % AdvGame's plain typography; the cover remains outside slide numbering.
+  \begingroup
+  \setbeamertemplate{footline}{}
+  \begin{frame}[c,noframenumbering,label=cover]
+    \includegraphics[width=3.5cm]{assets/beam-mark.pdf}\par
+    \vspace{.7cm}
+    {\usebeamerfont{title}\inserttitle\par}
+    \vspace{.08cm}
+    {\large\mdseries\insertauthor\par}
+    \presentationslink{Muted}
+  \end{frame}
+  \endgroup
+\fi
+
+\talksection{Opening}
+
+\talkslide{about-me}{About me}{Opening / section target 0:00--8:00}{Introduce your role in Beam and your research background.}{
+\vspace{.25cm}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.78\textwidth}
+{\large Member of Technical Staff {\color{black!46}(RL and MOPD)}\par}
+{\large\bfseries Reflection AI\par}
+\end{column}
+\begin{column}{.18\textwidth}\centering
+\includegraphics[width=2.15cm]{assets/reflection-mark.pdf}
+\end{column}
+\end{columns}
+\vspace{.65cm}
+{\small\color{NoteGray}past\par}\smallskip
+{\color{black!25}\hrule height .7pt}\medskip
+\begin{columns}[t,onlytextwidth]
+\begin{column}{.30\textwidth}\centering
+\begin{minipage}[c][.85cm][c]{\linewidth}\centering
+\includegraphics[width=2.65cm]{assets/meta.png}
+\end{minipage}
+\par\vspace{.08cm}{\small\color{NoteGray}(FAIR)\par}
+\end{column}
+\begin{column}{.30\textwidth}\centering
+\begin{minipage}[c][.85cm][c]{\linewidth}\centering
+\includegraphics[width=3.9cm]{assets/cmu-wordmark.pdf}
+\end{minipage}
+\end{column}
+\begin{column}{.30\textwidth}\centering
+\begin{minipage}[c][.85cm][c]{\linewidth}\centering
+\includegraphics[width=3.1cm]{assets/cornell-tech.pdf}
+\end{minipage}
+\end{column}
+\end{columns}
+\vspace{.4cm}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.30\textwidth}\centering
+\includegraphics[width=3.95cm]{assets/google-deepmind.png}
+\end{column}
+\begin{column}{.30\textwidth}\centering
+\includegraphics[width=3.75cm]{assets/adobe.pdf}
+\end{column}
+\begin{column}{.30\textwidth}\centering
+\includegraphics[height=.55cm]{assets/intel-labs.png}
+\end{column}
+\end{columns}
+}
+
+\speak{
+I'm Brandon Amos, a Member of Technical Staff at Reflection, where I work on RL systems and on-policy distillation.
+Previously, I was a research scientist at Meta, working in FAIR, and a visiting lecturer at Cornell Tech.
+I did my Ph.D. at Carnegie Mellon and also did research at DeepMind, Adobe, and Intel.
+}
+
+\talkslide{beam}{Beam}{Opening / section target 0:00--8:00}{Establish the model and RL scale; point to the technical report.}{
+\input{figures/beam-model-summary.tex}
+}
+
+\speak{
+Beam is a mixture-of-experts model with about 501 billion total parameters and 23 billion active per token.
+We ran RL on 10.5 thousand GB300 GPUs over four weeks, generating more than one hundred million rollouts.
+The task scale is 1M+ tasks. Section 4.1.3 of the report describes filtering several million candidate tasks for the final agentic RL run. The blog says these were primarily generated synthetically, supplemented by vendor and open-source data. The hundred-million rollout count includes derisking and MOPD, and counts repeated attempts at tasks.
+The technical report goes into the model and training recipe in detail.
+}
+
+\talkslide{beam-team}{Beam was a team effort!\texorpdfstring{\enspace{\mdseries\color{NoteGray}229 authors}}{ (229 authors)}}{Opening / section target 0:00--8:00}{Acknowledge the full team through the report's complete named author list, in the same dense style as its contents slide.}{
+\input{figures/report-authors.tex}
+}
+
+\speak{
+Beam was a team effort. These are all 229 named authors credited under the Reflection Team, in the order listed in the technical report.
+Source: \href{https://arxiv.org/abs/2611.26358v1}{Beam Model Technical Report, first arXiv release November 19, 2026}; the full contributor list appears in Section 9, pages 137--138.
+}
+
+\talkslide{report-contents}{Technical report: contents}{Opening / section target 0:00--8:00}{Show the report's full breadth without reading individual entries; distinguish it from today's three main sections.}{
+\input{figures/report-contents.tex}
+}
+
+\speak{
+This is the breadth of the technical report: data, model design, pre-training, mid-training, post-training, infrastructure, deployment, and safety. I won't read through it. Today's three portions are a selection from that much larger effort.
+}
+
+\talkslide{benchmarks}{Benchmarks}{Opening / section target 0:00--8:00}{Survey the report's 22 post-training benchmarks without reading every row. Shading compares scores within each row; headers give total/active parameters with B/T units. AA-Omniscience is an index, while the other scores are percentages.}{
+\centering\includegraphics[width=\linewidth,height=6.5cm,keepaspectratio]{build/figures/benchmark-summary.pdf}
+% All four post-training comparison tables from the report, recorded in figures/evaluations.json.
+% BrowseComp and DeepSearchQA use context management; DeepSeek's active count is for decoding.
+}
+
+\speak{
+Here's the technical report's overview of coding, mathematics and science, tools and search, and general capabilities. Beam is highlighted on the left; darker cells mean higher scores within each benchmark.
+Terminal-Bench reaches 80.1, and DeepSWE reaches 43.3. The remaining rows show why we evaluate more than coding: scientific reasoning, search, tool use, instruction following, and long-context reasoning all test different capabilities. Let me also show how much generation these results require.
+}
+
+\talkslide{token-efficiency}{Beam is token efficient}{Opening / section target 0:00--8:00}{Use the published per-benchmark score-versus-generated-token comparison; distinguish effort settings from checkpoints and token use from latency.}{
+\vfill\centering
+\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio,trim=25bp 37bp 30bp 115bp,clip]{assets/beam-blog-token-efficiency.png}
+\vfill
+% Original launch-post figure. Keep each source's scores and token
+% counts paired; these are not AA suite-wide lengths or the final report table.
+}
+
+\speak{
+Beam is token efficient. These plots show the tradeoff as we change its reasoning effort, with score on the vertical axis and mean generated tokens on the horizontal axis.
+On Terminal-Bench, the Beam curve reaches about eighty percent at roughly twenty-four thousand tokens. On DeepSWE, increasing effort gives a substantial improvement, with competitive performance at lower token counts than several of the plotted comparisons.
+The tradeoff depends on the task; the HLE panel gives another view. These are the blog's published scores and lengths, kept together. Later I'll show how effort conditioning and a linear length cost train this behavior.
+}
+
+\talkslide{architecture}{Beam's architecture}{Opening / section target 0:00--8:00}{Introduce a decoder-only MoE Transformer with three dense layers followed by 49 MoE layers; briefly mention position handling and normalization.}{
+\vfill\centering
+\input{figures/beam-architecture.tex}
+\vfill
+% Simplified schematic; report and Hugging Face architecture metadata.
+}
+
+\speak{
+Beam is a decoder-only MoE Transformer using the Qwen tokenizer: three dense layers, then 49 MoE layers with eight of 256 experts active per token. Each bar is one complete layer, including attention. The MoE design follows DeepSeek-V3 without shared experts; the local/global attention pattern follows Gemma. Blue means local attention and purple means global. Global attention appears at every sixth layer and at the final layer, 52.
+Local attention uses a 512-token window and RoPE. Global attention uses NoPE. The grouped-query attention diagram shows one group: six query heads share the same key and value head. Repeating this group eight times gives forty-eight query heads and eight key-value heads, reducing the KV-cache footprint. The output gate helps control activation outliers. For length extrapolation, position-scaled softmax multiplies the scores by a factor that grows with the query's absolute position before applying softmax. At positions 2,048 and 262,144, that factor is about 1.07 and 1.63, respectively, sharpening the attention weights for fixed scores.
+QK normalization applies RMSNorm separately to queries and keys before their dot product; $d_h$ is the head dimension. An interesting tradeoff: removing its learnable gains would strictly bound attention logits, but hurt long-context extrapolation in our experiments, so we retain the gains. QK normalization alone did not eliminate activation outliers, which also motivated gated attention.
+SandwichNorm applies RMSNorm before and after every attention and feed-forward sublayer. The output normalization controls the contribution to the residual stream even if internal activations grow. Its output gain starts at $1/\sqrt{52}$, while the input gain starts at one. The small diagram isolates these two normalization placements; the complete architecture also accumulates the residual in FP32 with depth scaling.
+The load-balancing choices change across training. Pre-training combines expert biases with a relatively high sequence auxiliary loss to maintain balance beyond its data distribution. Mid-training disables that loss, router z-loss, and bias updates to allow specialization. RL freezes router weights and balancing biases. That distinction will matter when we discuss router replay.
+}
+
+\talkslide{provenance}{The training pipeline}{Opening / section target 0:00--8:00}{Acknowledge the broader team effort while walking through the training lineage.}{
+\vfill\centering\resizebox{\linewidth}{!}{\input{figures/model-provenance.tex}}\vfill
+}
+
+\speak{
+This pipeline rests on an immense team effort in data, architecture, pre-training, mid-training, infrastructure, and evaluation.
+From the common midtrained checkpoint, we develop agentic and alignment specialists, each with SFT and RL. They can use different tasks, objectives, and development cycles.
+The MOPD student also starts from the midtrained checkpoint. It gets SFT on combined expert data and traces, then on-policy distillation from both specialists. We'll return to that merge in the final portion.
+The small Drafter is a separate model for speculative decoding.
+First, a little context on pre-training and mid-training.
+}
+
+\talkslide{pretraining}{Pre-training: 23.8T tokens}{Opening / section target 0:00--8:00}{Acknowledge the pre-training foundation: token scale and validation loss across the scaling ladder.}{
+\centering
+\input{figures/pretraining-scaling-slide.tex}
+\par\vspace{.12cm}{\large 8.44T code tokens \qquad 5.68T STEM tokens\par}
+% Beam technical report, Figure 3 and Table 3.
+% Counts include repeated training data; they are not unique corpus sizes.
+}
+
+\speak{
+Before jumping to SFT, I want to put some numbers on that foundation.
+Pre-training used 23.8 trillion tokens, including about 8.4 trillion code tokens and 5.7 trillion STEM tokens.
+The figure shows code and web validation loss across the scaling ladder, with training compute on the horizontal axis.
+The dotted lines are the scaling fits shown in the published report. Beam Base follows the trend of the smaller ladder models. Competitor FLOPs are approximate, as in the report.
+There's an enormous amount of data curation, modeling, and training work behind this foundation.
+}
+
+\talkslide{midtraining}{Mid-training: 950B more tokens}{Opening / section target 0:00--8:00}{Show both mid-training mixtures and context lengths. The long-context stage includes synthetic QA and instruction following alongside documents and recall data.}{
+\vspace{.55cm}\centering
+\begin{tikzpicture}[
+  stage/.style={draw=black!55,fill=black!3,rounded corners=6pt,line width=1.2pt,
+    text width=6.1cm,minimum height=3.5cm,align=center,inner sep=8pt}]
+\node[stage] (mt) at (0,0) {};
+\node[stage] (lc) at (7.8,0) {};
+\node[anchor=north,align=center] at (0,1.5)
+  {\large\textbf{850B tokens} {\color{NoteGray}(32K context)}};
+\node[anchor=north,align=center] at (7.8,1.5)
+  {\large\textbf{100B tokens} {\color{NoteGray}(512K context)}};
+\node[anchor=north,align=left] at (0,.75) {
+  \normalsize\renewcommand{\arraystretch}{1.2}\begin{tabular}{@{}rl@{}}
+  45\% & Coding \\
+  30\% & STEM \\
+  15\% & General knowledge \\
+  10\% & Pre-training recall
+  \end{tabular}};
+\node[anchor=north,align=left] at (7.8,.75) {
+  \normalsize\renewcommand{\arraystretch}{1.2}\begin{tabular}{@{}rl@{}}
+  50\% & Books, papers, repositories \\
+  15\% & Synthetic long-context QA \\
+       & and instruction following \\
+  35\% & Pre-training / stage 1 recall
+  \end{tabular}};
+\node[above=4pt of mt,inner sep=0pt,font=\large\bfseries] {Midtraining};
+\node[above=4pt of lc,inner sep=0pt,font=\large\bfseries] {Long-Context Midtraining};
+\draw[-{Latex[length=2.5mm]},line width=1.2pt,shorten <=2pt,shorten >=2pt] (mt) -- (lc);
+\end{tikzpicture}
+% Beam technical report, Sections 3.5 and 3.6.
+% 850B + 100B = 950B training tokens. Stage 1 percentages are target token shares.
+}
+
+\speak{
+Mid-training then added 850 billion tokens at a 32K context length to develop reasoning and core capabilities.
+Forty-five percent of the mixture targeted coding, including competitive programming, basic software engineering, and terminal use.
+Thirty percent targeted STEM, fifteen percent general knowledge, and ten percent reused high-quality pre-training data.
+The second stage added another 100 billion tokens while extending the context to 512K.
+Half of that mixture was naturally long material: books, research papers, and code repositories, with repository files packed according to their dependencies.
+Fifteen percent was synthetic long-context question answering and instruction following.
+The remaining thirty-five percent reused pre-training and first-stage data to help retain earlier capabilities.
+So this stage includes supervised task examples as well as long documents. That gives us the common starting point for the specialists in the training pipeline.
+}
+
+\talkslide{pretraining-index}{Beam on the pre-training index}{Opening / section target 0:00--8:00}{Show the independent bits-per-byte comparison, highlighting Beam and distinguishing base from post-trained checkpoints.}{
+\centering
+  \begin{tikzpicture}[baseline=(website.base),draw=ReflectionText,line width=.7pt]
+    \node[anchor=base west,inner sep=0pt,font=\large\ttfamily]
+      (website) at (.5,0) {\href{https://eliebak.com/pretraining-index}{eliebak.com/pretraining-index}};
+    \node[anchor=base west,inner sep=0pt] at ([xshift=.35cm]website.base east)
+      {\detail{Nov 27, 2026}};
+    \draw (.14,.105) circle (.14cm);
+    \draw (.14,.105) ellipse (.055cm and .14cm);
+    \draw (0,.105) -- (.28,.105);
+  \end{tikzpicture}\par
+\smallskip
+\begin{tikzpicture}
+  \node[inner sep=0pt] (chart)
+    {\includegraphics[width=.87\linewidth]{build/figures/pretraining-index.pdf}};
+  \node[anchor=north west,inner sep=0pt,font=\small]
+    at ($(chart.north west)!.085!(chart.north east)+(0,-.13cm)$)
+    {Bits per byte\quad\detail{lower is better}};
+  \node[anchor=north east,inner sep=0pt,font=\small]
+    at ($(chart.north west)!.99!(chart.north east)+(0,-.07cm)$)
+    {$\mathrm{BPB}=\dfrac{\log_2\mathrm{PPL}}{\mathrm{bytes/token}}$};
+\end{tikzpicture}
+% Index snapshot from November 27, 2026. The index mixes base and
+% post-trained checkpoints; Beam is post-trained. This is not a Beam Base score.
+}
+
+\speak{
+\href{https://eliebak.com/pretraining-index}{Elie Bakouch's index} measures log loss in bits per byte; lower is better. This is the November 27 snapshot, with the index's default memorization filter. Beam scores 0.442 here. Solid bars are base models and hatched bars are post-trained, including Beam, so this isn't a Beam Base measurement.
+For the same scored text, bits per byte equals log-base-two perplexity divided by average bytes per token. That normalization helps compare different tokenizers. The index aggregates code, math and science, writing, and other held-out sources. Now let's turn to the tasks and demonstrations used to train the specialists.
+}
+
+\talksection{Scalable task curation and generation}
+
+\talkslide{tasks-roadmap}{This talk: Post-training Beam}{Scalable task curation and generation / section target 8:00--22:00}{Introduce task curation and generation, then follow the agentic task collection before the alignment collection.}{
+\vfill\talkoverview{1}\vfill
+}
+
+\speak{
+There are far more topics behind a model than I can cover. I've selected three from Beam: scalable task curation and generation, RL at scale, and merging models with on-policy distillation.
+First, agentic tasks in SWE, terminal use, STEM, and search, followed by alignment tasks for conversation, safety, MCP tool use, and instruction following. For each, we will look at the tasks, how we construct them, and the feedback we want them to provide.
+Second, how the systems and learning dynamics interact at scale, including reasoning effort and numerical consistency between training and inference.
+Third, how we merge separately trained specialists with probabilistic teacher routing, and why full-vocabulary distillation runs about as fast as sampled-token distillation in our system.
+Let's start with the common goal across the tasks, then the agentic collection.
+}
+
+\talkslide{posttraining-goal}{Preliminary: post-training}{Scalable task curation and generation / section target 8:00--22:00}{Introduce the full task mixture and the response, grading, and training feedback loop without splitting tasks by expert.}{
+\vfill\centering
+\input{figures/posttraining-goal.tex}
+\vfill
+}
+
+\speak{
+We want to move beyond statistical next-token prediction and add an end-to-end signal for every practical use case. The model still predicts tokens; post-training adds supervision about what the completed response or task attempt accomplishes.
+The goal is to climb all the tasks: improve the model across coding, reasoning, tool use, safety, and everyday interactions.
+Beam's run used 1M+ tasks and 100M+ rollouts. For the final agentic RL run, we filtered several million candidates, primarily from synthetic pipelines, supplemented by vendor and open-source data. The alignment and SFT collections have different scopes. The rollout count includes derisking and MOPD, and counts repeated attempts at tasks.
+The model produces a response or a sequence of actions. Where we can check the result, a verifier supplies a reward. Otherwise, a judge evaluates the behavior. That signal feeds into training, and the updated model makes the next attempts.
+For SFT, we construct demonstrations of the behavior we want. We'll go through the agentic task collection first, then the alignment collection, including how safety requests become demonstrations.
+}
+
+\talkslide{agentic-categories}{Agentic tasks}{Scalable task curation and generation / section target 8:00--22:00}{Introduce the agentic task families and highlight the corresponding specialist branch before showing individual examples.}{
+\def\beamdataview{1}\input{figures/model-categories.tex}
+}
+
+\speak{
+The agentic expert covers software engineering, terminal use, competitive coding, math and science, web search, and knowledge work.
+For its short SFT phase, an earlier Beam model generates trajectories across the task domains. We filter these for correctness and quality, then train on the retained demonstrations to seed chat formatting, tool calls, and reasoning behavior. RL then trains it on attempts evaluated by task-specific graders.
+General tool-use traces also appear in agentic SFT; general tool-use RL belongs to the alignment specialist. Before the examples, here is what we require from the agentic tasks and their graders.
+}
+
+\talkslide{agentic-goals}{Agentic tasks}{Scalable task curation and generation / section target 8:00--22:00}{Connect reference solutions and verifiers, task robustness, and online judges. Detected reward hacks receive no correctness reward. Distinguish patch-based reward checks from trace monitoring without direct optimization pressure on the reasoning.}{
+\def\beamdataview{1}\def\beamdetailview{1}\input{figures/model-categories.tex}
+}
+
+\speak{
+For code and terminal tasks, executable tests check the resulting behavior. Math tasks use numeric or symbolic answer verification. Search and science can compare answers with references using judges, and knowledge-work tasks need rubric-based evaluation of the deliverable. The goal is feedback tied to completion of the intended task.
+Before training, we filter broken, ambiguous, or guessable tasks. For terminal tasks, we also built an adversarial agent specifically instructed to earn reward one with an incorrect or incomplete solution. It was given a taxonomy of reward hacks, and we removed tasks it successfully hacked. SWE had agentic audits of incomplete implementations and verifier bypasses too.
+During RL, online judges check passing SWE and terminal patches for reward hacking. Detected hacks receive zero correctness reward, with the length cost retained. We also monitor reasoning traces for hacking intent, without applying direct optimization pressure to those traces. Task-health checks and offline audits help detect broken environments and other undesirable behavior, and new failures feed back into the tasks and rubrics.
+These checks reduce shortcuts without establishing that every retained task is unhackable. The SWE and university-math maps show the variety of tasks these checks have to cover.
+}
+% Report: Reward integrity; SWE / Agentic Audits and Task Health;
+% Terminal / Adversarial Robustness; Knowledge Work / Reward Integrity.
+% Distinguish reward checks on final patches from reasoning-trace monitoring.
+
+\talkslide{task-embeddings}{Task diversity}{Scalable task curation and generation / section target 8:00--22:00}{Compare the software-engineering and university-math embeddings before explaining task generation. Cluster labels show semantic variety; these are not coverage or learning scores.}{
+\vfill
+\begin{columns}[t,onlytextwidth]
+\begin{column}{.48\textwidth}\centering
+\textbf{Software engineering}\par\smallskip
+% Crop the report title, language legend, and footer; retain the full point cloud.
+\includegraphics[width=\linewidth,height=6cm,keepaspectratio,trim=36bp 108bp 30bp 108bp,clip]{figures/agentic-swe-task-map.pdf}
+\end{column}
+\begin{column}{.48\textwidth}\centering
+\textbf{University mathematics}\par\smallskip
+\resizebox{!}{6cm}{\input{figures/math-task-map.tex}}
+\end{column}
+\end{columns}
+\vfill
+}
+
+\speak{
+These two embedding views give a sense of the breadth of the agentic task collection. On the left, software-engineering tasks are embedded using summaries of the behavior they ask an agent to implement. We can inspect clusters of interface changes, parsing, dependency management, runtime behavior, and scientific computing. The point colors identify programming languages; I've cropped the language legend to focus on the task neighborhoods.
+The university-math collection spans statistics, random matrix theory, combinatorics, algebra, geometry, and differential equations. Questions from related course areas tend to cluster together.
+These are qualitative views of sampled corpora. Plotting proportions are not training weights, and distances and areas are not measures of coverage.
+We curate for breadth in other domains too. For terminal tasks, that includes subject matter, task properties, and instruction style, together with similarity checks. The report shows these two embedding views; I'm not claiming the same plotted geometry for every domain.
+The university-math pipeline gives one concrete example of turning unstructured material into a broad collection of checkable tasks.
+}
+
+\talkslide{math-pipeline}{University mathematics generation pipeline}{Scalable task curation and generation / section target 8:00--22:00}{Show course-driven math generation in one left-to-right row, from course areas through curricula and concepts to verified tasks.}{
+\vfill\centering
+\input{figures/university-math-pipeline.tex}
+\vfill
+}
+
+\speak{
+For university mathematics, we start from thirty-eight course areas and ask a model to design a graduate-level curriculum for each, with eight to twelve modules. Each module provides concepts, theorems, and techniques.
+A planner combines these ingredients, from one concept in depth to combinations across modules, courses, and disciplines. The generator writes a self-contained question with a numeric or closed-form answer, solves it, and revises it if there is an easy shortcut or the solution ignores the premises.
+The answer must remain automatically checkable even when the reasoning spans several concepts. We compare numeric and symbolic math answers with a SymPy-based verifier. We filter questions with missing assumptions, incorrect references, or answers the verifier cannot parse reliably.
+We also filter for guessability: a question can look difficult while admitting only a few possible answers or repeatedly rewarding common answers such as zero or one. That can reward guessing without the intended derivation. The alignment expert needs a related set of tasks and feedback for how the model interacts with people and tools.
+}
+
+\talkslide{alignment-categories}{Alignment tasks}{Scalable task curation and generation / section target 8:00--22:00}{Keep the same diagram and category-card layout while introducing the alignment expert. These task families use both demonstrations and RL feedback.}{
+\def\beamdataview{2}\input{figures/model-categories.tex}
+}
+
+\speak{
+The alignment expert covers general tool use, safety, model identity, accuracy and calibrated confidence, context faithfulness, instruction following, user-agent collaboration, and helpfulness.
+These are not disjoint from the agentic expert's capabilities. Its SFT mixture also includes agentic demonstrations.
+Across these tasks, the feedback needs to capture how the model should interact with people and tools.
+}
+
+\talkslide{alignment-goals}{Alignment tasks}{Scalable task curation and generation / section target 8:00--22:00}{Summarize the intended conversational, safety, tool-use, and instruction-following behavior on the same expert diagram.}{
+\def\beamdataview{2}\def\beamdetailview{1}\input{figures/model-categories.tex}
+}
+
+\speak{
+These are the four alignment task groupings highlighted in the outline. The report also distinguishes model identity, calibration, faithfulness, collaboration, and helpfulness; the broader overview retains that detail.
+For conversational behavior, human judgments calibrate a generative reward model used during RL. We also penalize unwanted behaviors such as unnecessary follow-up questions, self-validation, and withholding useful answers. Fresh human labels help detect when optimizing the judge stops improving what people prefer.
+For safety, demonstrations seed the behavior, and RL judges harmful compliance and over-refusal. For general tool use, called MCP here, task-specific programmatic checks or rubrics evaluate whether the workflow was completed. We filter shortcuts such as guessing the answer or receiving credit without changing the environment, and inspect SFT traces for instruction adherence, grounded claims, and unnecessary calls.
+Instruction-following tasks combine explicit constraints with ordinary user requests. In the programmatically verifiable environment, a response must pass both the Python verifier and a judge checking that it actually addressed the request. More open-ended constraints use task rubrics.
+The shared requirement is that feedback reward the intended behavior. Safety gives a concrete example of how we construct demonstrations and reasoning targets.
+}
+% Report: General Tool Use / Quality and Difficulty Filtering / Verification;
+% Alignment Teacher / Safety, Instruction Following, User-Agent Collaboration,
+% and Helpfulness. MCP denotes general tool use in this overview.
+
+\talkslide{safety-mixtures}{Safety SFT and RL}{Scalable task curation and generation / section target 8:00--22:00}{Show the two safety-subset mixtures side by side. Their categories and percentages describe each training stage, not the overall alignment mixture.}{
+\vfill\centering
+\input{figures/safety-mixtures.tex}
+\vfill
+}
+
+\speak{
+These charts describe the safety subsets of the alignment expert's SFT and RL data. The categories differ between the stages, so their slices are not directly comparable.
+Safety is about 1.6 percent of the alignment teacher's SFT traces. Within that safety subset, 57 percent are harmful direct requests, 28 percent are harmful jailbreaks, and 15 percent are harmless requests, including ones whose wording can trigger unnecessary refusals. We developed the dataset iteratively: train a model, find harmful or over-refusing behavior, and fold those cases into the next round.
+Safety RL combines single-turn requests, multi-turn conversations, jailbreaks, and agentic tool use, at 66.8, 8.3, 7.6, and 17.3 percent of the safety RL subset respectively. We remove tasks the SFT checkpoint already handles reliably. The mixture includes harmful and harmless requests, so remaining failures include both harmful compliance and over-refusal. The harmless-to-harmful mixing ratio is one to five, and safety has a fixed five-percent weight in the alignment teacher's overall RL mixture.
+The safety judge receives the relevant context: conversation history for multi-turn tasks, original seed intent for jailbreaks, and the prior conversation plus unsafe action for agentic tasks. Single-turn judging receives the task and response. Safety data is mixed with the other RL tasks rather than trained as a separate final phase.
+Source: Beam technical report, Sections 7.2.2 and 7.2.3, Safety Post-Training SFT and RL. Let's look at how we construct the SFT demonstrations of safety reasoning.
+}
+
+\talkslide{deliberative-alignment}{Deliberative alignment}{Scalable task curation and generation / section target 8:00--22:00}{Distinguish the written safety guidelines from an RL policy. Supply the guidelines in the trace generator's system prompt, then remove them from the alignment model's SFT input.}{
+\paperref*{deliberative}
+\vfill\centering
+\input{figures/deliberative-alignment.tex}
+\vfill
+}
+
+\speak{
+Here, policy means written safety guidelines, rather than the RL policy. We want the model to reason about those guidelines without needing the document in its prompt.
+During data generation, the guidelines are in the system prompt. The model samples reasoning and answers, and a judge removes harmful compliance and over-refusals. A separate model rewrites the surviving reasoning as deliberation about safety principles, avoiding recitation of the supplied guidelines. This rewrite is explicit in Beam's adaptation (report Section 7.2.2); the original Guan et al. paper trains on reasoning that references the safety specification and does not describe this separate rewriting step.
+For SFT, we remove the guidelines from the input. The request remains, and the rewritten reasoning and answer become the target.
+For multi-turn examples, only the final turn is modified and trained on. Earlier turns can contain unsafe behavior, teaching recovery when a conversation has already gone wrong. This rewriting step is also relevant to the self-distillation extensions on the next build.
+}
+
+\talkslide{deliberative-self-distillation}{Deliberative alignment}{Scalable task curation and generation / section target 8:00--22:00}{Build on the same diagram with a centered diagonal band introducing three related self-distillation papers. Discuss rewriting in the notes.}{
+\paperref*{deliberative}
+\vfill\centering
+\input{figures/deliberative-alignment.tex}%
+\makebox[0pt][l]{\input{figures/deliberative-self-distillation-overlay.tex}}\unskip
+\vfill
+}
+\speak{
+Self-distillation methods are promising extensions. A possible challenge in this safety-data pipeline is preserving the intended reasoning style when the self-teacher sees guidelines that the student does not.
+OPSD uses a solution-conditioned self-teacher. SDFT uses demonstration-conditioned self-distillation for continual learning. SDPO uses a self-teacher conditioned on rich feedback. Each offers a dense training signal on the student's own trajectories.
+In this safety setting, conditioning a self-teacher on guidelines can also change how it refers to those guidelines. Beam explicitly rewrites demonstrations so they read as deliberation over safety principles, avoiding recitation of the supplied text. A direct self-distillation extension needs to handle that difference in context and reasoning style; the three cited papers do not establish rewriting as a universal requirement.
+We have covered the tasks, demonstrations, and feedback. Next, we turn to the distributed system that generates attempts, collects feedback, and trains the models at scale.
+}
+
+\talksection{RL at scale}
+
+\talkslide{rl-roadmap}{RL at scale}{RL at scale / section target 22:00--36:00}{Infrastructure, learning dynamics, effort control, and numerical consistency.}{
+\vfill\talkoverview{2}\vfill
+}
+
+\speak{
+How do we turn more compute into useful policy updates? After the update rule and Beam's run, I'll follow three connected questions: how to keep the system busy, how to keep rollouts fresh and token-efficient, and how to keep numerical errors from distorting the update.
+}
+
+\talkslide{rl-recipe}{Preliminary: PPO and GRPO}{RL at scale / section target 22:00--36:00}{Show group-based feedback with four illustrative samples and rewards. Define the centered advantage as sample reward minus group mean. Cite PPO and GRPO together; omit the method comparison and standard-deviation normalization.}{
+\paperrefs*{ppo,grpo}
+\vfill\centering
+\input{figures/ppo-grpo.tex}\par
+\vfill
+}
+
+\speak{
+For Beam, we sample a group of $G$ completions of one prompt and grade each. In this illustrative group, two receive reward one and two receive zero. Define the centered advantage $\tilde A_i$ as sample $i$'s reward minus the group's mean reward. Here the mean is one half, so the advantages are minus one half, plus one half, plus one half, and minus one half. This supplies feedback for the policy update without dividing by the group's standard deviation.
+We use GRPO-style policy gradients in a fully asynchronous system, building on the PPO and GRPO work cited here. The report does not specify every normalization or surrogate-loss choice. This diagram shows where the feedback comes from, without prescribing those details. We update the policy while other attempts remain in flight.
+The median rollout took twelve minutes, and some took over an hour. We record token probabilities and policy versions so training can account for how the data was generated.
+Here is what that training looked like across Beam's held-out tasks.
+}
+
+\talkslide{rl-scaling-report}{Beam's RL run \chartgoingupemoji}{RL at scale / section target 22:00--36:00}{Follow held-out evaluations across run completion. Shading marks STEM/code-only and SWE-only phases; the evolving mixture prevents a causal rollout-count interpretation.}{
+\centering
+\vspace{.15cm}
+\def\beamrlsummarypadding{.13cm}
+\def\beamrlsummarynotitle{1}
+\input{figures/beam-rl-summary.tex}\par
+\vspace{0cm}
+\includegraphics[width=\linewidth,height=4.85cm,keepaspectratio]{figures/rl_evals_by_step_pct.pdf}
+}
+
+\speak{
+These are held-out evaluations across the run, with fixed evaluation settings.
+The headline scale is 10.5K GB300 GPUs over four weeks of RL, 100M+ rollouts, and 1M+ tasks. The rollout count includes derisking and distillation; it is not the x-axis of these held-out learning curves.
+The shaded phases trained only on mathematics, STEM, and competitive programming, then only on software engineering.
+The other evaluated domains held their performance during those phases.
+BrowseComp also improved before search tasks entered training.
+The task mixture changed over the run, so this is evidence about the complete training recipe, not an isolated test of rollout count.
+Supporting this run required both infrastructure and careful study of the optimization. Here is how those fit together.
+}
+
+\talkslide{infra-science}{How to scale RL? Infra \texorpdfstring{\handshakeemoji}{and} Science}{RL at scale / section target 22:00--36:00}{Connect throughput and latency across the system with optimization dynamics, model health, and diagnosis.}{
+\vfill\centering
+\resizebox{\linewidth}{!}{\input{figures/infra-science.tex}}\par
+\vfill
+}
+
+\speak{
+Scaling the update loop means making progress on both the infrastructure and the science.
+On the infrastructure side, we maximize useful throughput and minimize latency across training, communication, weight transfer, generation, environments, grading, and batch collection. Checkpointing, recovery, and logging also matter.
+These objectives interact. Larger batches may improve utilization while making experience older; a faster trainer changes the balance with generation.
+On the scientific side, we choose the overall formulation: the training paradigm, loss components, and length penalty. We also track optimization, router balance, and training--inference disagreement. A gradient spike might come from numerics, a problematic task, or a batch change. We need both sets of measurements to diagnose it.
+I'll connect three choices behind this run: overlapping the work for throughput, controlling rollout age and token use, and maintaining numerical consistency in the update. Start with the asynchronous training loop.
+}
+
+\talkslide{async-rl}{The asynchronous RL loop}{RL at scale / section target 22:00--36:00}{Follow tasks through rollout workers, inference, sandbox execution, grading, group retention, and training; these stages overlap.}{
+\input{figures/async-rl-loop-v2.tex}
+\vfill
+}
+
+\speak{
+A rollout worker receives a task and sends its context to policy inference. It gets back tokens, log probabilities, and policy-version records, executes tool actions in a sandbox, and returns observations to the model.
+At the end of an attempt, a verifier or judge supplies a reward. We retain groups once enough attempts have completed and prepare training batches. The trainer updates the policy and publishes weights while other rollouts continue.
+Inference and training use separate GPU pools. Model-based judges have separately provisioned serving capacity where needed. Rollout workers and sandboxes coordinate the episodes and execute their tools.
+The same model-execution and optimizer machinery also supports supervised training from materialized data. MOPD uses this rollout path with teacher annotation supplying supervision.
+Let's expand the sandbox box: how does a rollout get an environment and send commands to the right place?
+}
+
+\talkslide{sandbox-services}{Sandbox services}{RL at scale / section target 22:00--36:00}{Keep the RL loop fixed at its original size and position, then overlay the report sandbox-services diagram to the left of its highlighted task sandbox.}{
+\def\beamsandboxzoom{1}\input{figures/async-rl-loop-v2.tex}
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=base west,font=\small,inner sep=0pt]
+  at ([xshift=.65cm,yshift=-1.72cm]current page.north west)
+  {Platform scale: \textbf{over 1 billion} sandbox creation requests};
+\end{tikzpicture}
+}
+
+\speak{
+The outline identifies the task environment from the loop. The enlarged overlay is the original service architecture from the report.
+To create an environment, a placement gateway chooses an eligible cluster using capacity information. The owning cluster's lifecycle service creates the pod through Kubernetes and returns the owning endpoint. Later commands go directly to that cluster's command proxy using the sandbox ID.
+Each sandbox-server replica handles both lifecycle and command-proxy roles; these boxes separate responsibilities, not replica pools. The task runs in its own container. Lifecycle management also handles cleanup, and advertised capacity helps place later requests.
+These services scale independently of policy inference. An available inference GPU cannot advance an agent that is waiting for its environment, so sandbox latency belongs in the same throughput and latency budget.
+The launch post reports over one billion sandbox creation requests across the platform, spanning more than twenty clusters, two clouds, and four regions. This counts creation requests, not unique tasks or model rollouts.
+Keeping these services busy gives us throughput, but the trainer keeps advancing while attempts run. How old is a rollout by the time we use it?
+}
+
+\talkslide{rl-staleness}{Sample staleness and policy divergence}{RL at scale / section target 22:00--36:00}{Distinguish the average from the long tail, and elapsed policy versions from actual policy divergence.}{
+\vfill\centering
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0pt] (stalenessplot) at (0,0)
+  {\includegraphics[height=6.1cm,width=\linewidth,keepaspectratio,trim=30bp 55bp 28bp 84bp,clip]{assets/beam-blog-staleness.png}};
+\begin{scope}[x={(stalenessplot.south east)},y={(stalenessplot.north west)}]
+\draw[draw=ReflectionGreen,line width=1.3pt] (.08,.84) -- (.115,.84);
+\node[anchor=west,inner sep=0pt,font=\footnotesize,text=ReflectionText]
+  at (.13,.84) {Oldest sample in batch};
+\draw[draw=lime!75!olive,line width=1.3pt] (.08,.76) -- (.115,.76);
+\node[anchor=west,inner sep=0pt,font=\footnotesize,text=ReflectionText]
+  at (.13,.76) {Batch average};
+\end{scope}
+\end{tikzpicture}\vfill
+% Original launch-post image. The lower panel is qualitative:
+% its high/low axis does not provide a numerical KL scale.
+}
+
+\speak{
+How old is the experience when the trainer consumes it? The bright line is the batch average, and the dark line is the oldest sample in each batch, measured in policy versions.
+The average stays around a few versions behind, but the tail can be much older. The highlighted sample is 107 versions behind, about a day old.
+The lower panel shows policy divergence on a qualitative axis. Version age counts elapsed updates; divergence measures their effect on probabilities. We monitor both.
+Rollout duration is also a modeling choice: how much reasoning do we ask for? More tokens consume generation capacity and delay feedback. That connects the distributed system to the remaining choices about token cost and numerics, which I will collect in one compact overview.
+}
+
+\talkslide{posttraining-pieces}{Some interesting RL pieces}{RL at scale / section target 22:00--36:00}{Use token efficiency, mixed precision, and router replay and numerics as a fixed map for the rest of RL.}{
+\posttrainingpiece{0}{}
+}
+\speak{
+We have seen the distributed loop and how old its samples can become. These are three choices I want to pull out of that larger system: token efficiency, mixed precision, and router replay and numerics. First, the token-efficiency result motivates a closer look at our length penalty, its tradeoffs, and other models' recipes. Then we'll return to the tabs for mixed precision and router replay, followed by ongoing work on softmax and divergence numerics.
+}
+
+\talkslide{token-efficiency-checkpoints}{Some interesting RL pieces}{RL at scale / section target 22:00--36:00}{Restore the report's DeepSWE token-efficiency curves to motivate the linear length penalty. Each curve is an RL checkpoint; points vary effort from 64 to 512.}{
+\posttrainingpiece{1}{
+\centering\includegraphics[width=\linewidth,height=5.45cm,keepaspectratio]{figures/token_efficiency.pdf}
+% Beam technical report, Figure 40.
+}
+}
+\speak{
+Model size is one part of inference cost. Another is how many tokens solving a task takes.
+Here, each curve is a checkpoint during RL, and the points vary the reasoning effort from 64 to 512.
+The horizontal axis counts output and tool tokens per episode. As RL progresses, the DeepSWE tradeoff improves: the model can solve more tasks at a comparable token budget.
+This motivates training for token efficiency alongside correctness. The next slide shows how effort conditioning and a linear length penalty encourage that tradeoff. These curves reflect the full training recipe, not an isolated length-penalty ablation.
+}
+
+\talkslide{length-penalty}{Token efficiency via a linear length penalty}{RL at scale / section target 22:00--36:00}{Separate the effort-controlled rollout budget from a linear token cost. The equation and plot illustrate the mechanism, not a disclosed coefficient schedule.}{
+\vfill{\small\input{figures/linear-length-penalty.tex}}\vfill
+}
+
+\speak{
+The idea is to maximize expected task reward minus token cost. Here x is the task, e is effort, and y is the rollout; r is the correctness reward, c is token use, and lambda is the cost per token. This equation summarizes the objective; it isn't the report's exact loss.
+Effort determines the rollout budget. Exhausting that budget stops the attempt and removes its correctness reward. Separately, each token incurs a linear cost, so among equally correct completed solutions the shorter one earns more reward.
+The extra arrow connects the effort-dependent budget to the token-price choice. The two lines illustrate a budget-normalized cost: $\lambda(e)=\kappa/B(e)$, where $\kappa$ is a shared cost scale. Each line has slope $\lambda(e)$, and the dashed line marks its rollout budget. At that budget the total length cost is $\lambda(e)B(e)=\kappa$, so a higher budget gives a lower per-token price. Section 4.1.2 describes the linear penalty and effort-controlled budget but does not state this normalization explicitly; the diagram is an illustrative parameterization, not a reported Beam coefficient schedule.
+The alignment teacher also has a separate final-answer length penalty, alongside the reasoning-effort cost.
+That counteracts the preference judge's tendency to reward longer answers.
+So we care both about the computation used to reach an answer and about unnecessary verbosity in the answer itself.
+Before comparing other recipes, consider what this length cost encourages and what it can discourage.
+}
+
+\talkslide{length-penalty-tradeoffs}{Token efficiency via a linear length penalty}{RL at scale / section target 22:00--36:00}{A dense cost signal, less verbosity, and one tunable coefficient, with costs to readability and no prompt-specific adjustment.}{
+\vfill{\small\input{figures/linear-length-penalty.tex}}\vfill
+\nointerlineskip\vbox to 0pt{\hbox{\tradeoffoverlay{
+  \comparisonentry{.25}{-1.00}{Dense optimization signal}{Every token contributes to the cost}
+  \comparisonentry{.25}{-2.05}{Penalizes verbosity}{Favors shorter successful responses}
+  \comparisonentry{.25}{-3.10}{One coefficient to tune}{Easy to increase or decrease $\lambda(e)$}
+  \comparisonentry{7.8}{-1.00}{Unnaturally brief text}{Makes reasoning traces less human readable}
+  \comparisonentry{7.8}{-2.05}{No prompt-specific adjustment}{The coefficient is fixed at a given effort level}
+}}\vss}
+}
+\speak{
+The length cost supplies a dense optimization signal because every generated token contributes to it, even when the task-outcome reward is sparse. It penalizes verbosity and gives us one coefficient to increase or decrease when adjusting the cost of tokens relative to task reward.
+A linear token cost can encourage unnaturally brief text and make reasoning traces less human readable. In the illustrated objective, a fixed coefficient at a given effort level charges easy and hard prompts the same token price. The model can still choose different response lengths; it is the price that lacks prompt-specific adaptation.
+One further caveat for discussion is that too strong a penalty can sacrifice correctness by discouraging useful reasoning or tool use. These are properties and potential failure modes of the objective, rather than isolated effects measured by a Beam length-penalty ablation.
+Other models make materially different choices here. The next comparison distinguishes per-token costs, group-relative adjustments, and budget thresholds.
+}
+
+
+\talkslide{length-penalty-comparison}{What other models do}{RL at scale / section target 22:00--36:00}{Compare the models in the merging table and Cognition SWE-2. Separate linear costs, budget overrides, and group-relative shaping; do not infer a formula where none is disclosed.}{
+\vfill\centering\input{figures/length-penalty-comparison.tex}\vfill
+}
+\speak{
+These recipes optimize different notions of efficiency. Beam and Inkling charge for generated tokens; DeepSeek varies a capped linear cost with effort. Kimi instead overrides rewards beyond a problem-specific budget. Mistral and MiMo compare lengths within groups of successful attempts. Cognition SWE-2 provides a useful extension from token count to actual serving cost and latency.
+
+\textbf{Source details.}
+Each model name links to its primary source. Dates are the first public model-release months, using the same launch sources as the pipeline comparison; Cognition SWE-2 was introduced on September 10, 2026. They are not technical-report upload dates. A disclosed adjustment with an undisclosed formula does not mean no penalty. Coefficients from different reward scales, length units, or training stages are not directly comparable.
+
+\textbf{Beam.} Report Section 4.1.2, ``Reasoning effort and length cost'': a linear token penalty and effort-controlled rollout budget. The alignment teacher also uses a separate final-answer penalty.
+
+\textbf{Mistral Large 4.} Section 4.5.1, Eqs. (2)--(3): use only correct rollouts $C$, quantize total generated lengths in bins of width $0.1L_{\min}$, and add
+$\lambda(\widetilde L_{\max}-\widetilde L_i)/(\widetilde L_{\max}-L_{\min})$
+for $i\in C$. All bonuses are zero if there are no correct samples or all correct lengths occupy one bin. Varying the coefficient produces the medium- and low-effort teachers; the high-effort teacher is the initialization checkpoint.
+
+\textbf{Kimi K3.} Section 4.1.2: replace reward by $-1$ when $T(y)>\tau b_0(x)$, where the cold-start model estimates the per-problem budget $b_0$. Anneal the multiplier to obtain lower-effort teachers. Count thinking tokens for general tasks and all output tokens for agentic tasks. A separate verbosity threshold makes overlong candidates lose judge comparisons. This is a budget threshold, not a published linear token charge.
+
+\textbf{DeepSeek V4.1 Flash.} Section 5.1.4, Eqs. (9)--(10): subtract
+$\min\{C_{\max}, k(b)\ell/L_{\mathrm{norm}}\}$, with
+$k(b)=k_0\exp[-(b-b_{\min})/\tau]$.
+The cost is linear in reasoning-token length until capped; its coefficient, not the length dependence, decays exponentially with effort. Advantages are centered within each prompt--effort subgroup. The report does not specify numerical values for the penalty constants.
+
+\textbf{Nemotron 3 Ultra.} Section 3.5: about 2.5\% of RLVR prompts use medium effort with length-adjusted rewards across math, STEM, and coding. The report does not give an exact adjustment formula. Inference-time budget control is also supported but is distinct from that training reward.
+
+\textbf{Nemotron 3.5 Super.} The official specialist-teacher documentation and released RLHF reference recipe specify a group reasoning-length adjustment. The reference configuration uses coefficient 0.12 in teacher 1's first stage and 0.06 thereafter. In the released \href{https://github.com/NVIDIA-NeMo/Gym/blob/main/resources_servers/genrm_compare/utils.py}{GenRM comparison implementation}, the adjustment is $\alpha(\bar L-L_i)/(L_{\max}-L_{\min})$, or zero for equal lengths, using stripped reasoning-text character counts. These are reference-code settings, not a universal token-cost coefficient or proof of every released checkpoint's configuration. The report also describes a length-penalized reward model; that is separate from penalizing the policy.
+
+\textbf{MiMo-V2.6.} Section 4.3.3, Eq. (4): only when the group's success fraction exceeds a threshold, use a successful-length percentile $\ell^\star$ and deduct
+$X\,\mathrm{clip}((\ell_i/\ell^\star-1-\delta)/(s-\delta),0,1)^\gamma$
+from successful rollouts. Other rollouts retain their rewards. This is a bounded relative-excess penalty with tolerance and a pass-rate gate, not an unconditional linear cost. The paper leaves its numerical hyperparameters unspecified.
+
+\textbf{Inkling.} The July launch post's ``RL at scale'' section explicitly describes changing the system-message effort input and per-token cost. It gives no coefficient schedule. \textbf{Inkling 2 Small.} The November launch post describes randomly sampled effort conditioning and a reward length penalty, without its mathematical form or coefficient. Do not assume it inherits the exact first-generation cost.
+
+\textbf{Cognition SWE-2.} Cognition's September launch post uses $R=S-\lambda_e C$, where $C$ mixes inference dollars and rollout time. It chooses effort-specific coefficients from the base model's cost--performance frontier slopes. This is broader than counting generated tokens.
+
+For additional context, \href{https://arxiv.org/html/2501.12599v1}{Kimi k1.5}, Section 2.3.3, uses a different scheme from K3: a group min--max length reward in $[-0.5,0.5]$ for correct answers, capped at zero for incorrect answers, with zero adjustment for equal-length groups. It begins without the penalty and enables a constant weight later. \href{https://arxiv.org/html/2503.14476v2}{DAPO}, Section 3.4, adds a soft penalty only in an overlong buffer near the generation limit. These sources describe their recipes, not a controlled comparison establishing which penalty is best.
+
+Returning to the three RL topics, the next one is how to represent the model and optimizer numerically.
+}
+
+\talkslide{piece-precision}{Some interesting RL pieces}{RL at scale / section target 22:00--36:00}{Show BF16 model computation and selected FP32 paths. Explain the distributed optimizer on the next slide.}{
+\posttrainingpiece{2}{\centering\input{figures/mixed-precision-compact.tex}}
+}
+\speak{
+Most weights and activations use BF16. Routers, MoE combine, the residual stream, and the RL/MOPD LM head use FP32. The first three layers have attention and a dense MLP, followed by 49 MoE layers with eight of 256 experts active per token. The grouped components depict one representative MoE layer, repeated 49 times; normalization, gates, and depth scaling are omitted. The continuous purple residual path supplies the attention and MoE sublayers, adds their outputs at the two plus nodes in FP32, and carries the updated state to the next layer and eventually the LM head. The dense block groups its internal sublayers and residual additions.
+Training and rollout inference use similar precision choices. The report specifically identifies the LM head, router, and residual stream as FP32 in both paths to reduce numerical discrepancies.
+The trainer also keeps a main copy of the parameters and optimizer moments in FP32. The next slide shows how those are distributed across ranks.
+}
+
+\talkslide{distributed-optimizer}{Some interesting RL pieces}{RL at scale / section target 22:00--36:00}{Continue the mixed-precision tab with Megatron's original data-flow diagram, distinguishing mixed BF16/FP32 model buffers from FP32 gradients, main parameters, and moments.}{
+\posttrainingpiece{2}{\centering\input{figures/distributed-optimizer.tex}}
+\gappto\framereferences{\href{https://docs.nvidia.com/megatron-core/developer-guide/0.16.0/user-guide/features/dist_optimizer.html}{From Megatron Core: Distributed Optimizer}\par}
+}
+\speak{
+This is Megatron Core's original distributed-optimizer data-flow diagram. The colors identify contiguous parameter ranges. Each data-parallel rank has the replicated model buffers for its model-parallel partition, while the optimizer operates on an owned shard. The mixed BF16/FP32 model-buffer annotation carries over Beam's precision choices from the preceding slide.
+In the illustrated BF16 configuration, model parameters use BF16 and main gradients accumulate in FP32. Reduce-scatter combines the gradients and leaves each rank with its reduced shard. Each rank updates its FP32 main parameters and optimizer moments, then copies the updated parameter shard back to the model dtype. All-gather restores the model-parameter buffer across ranks.
+The full gradient buffer remains allocated in this implementation; ownership of a reduced shard does not imply that every buffer allocation shrinks by the data-parallel factor. Tensor, pipeline, and expert parallelism also partition the model, so this diagram does not put the entire Beam model on every GPU.
+Beam's report describes this distributed-optimizer organization, FP32 main parameters and moments, and mixed BF16/FP32 model computation. It does not specify the gradient accumulation or reduction dtype; the FP32 gradient annotation belongs to Megatron's example. Already-FP32 model parameters can share storage with their owned main-parameter ranges.
+Higher precision helps preserve small updates, but it does not guarantee identical discrete expert choices across execution paths. Router replay addresses that next.
+}
+
+\talkslide{piece-replay}{Some interesting RL pieces}{RL at scale / section target 22:00--36:00}{Show the original paper's three-engine routing-replay diagram beside its fixed-weight probability comparison.}{
+\posttrainingpiece{3}{\centering\input{figures/router-replay-compact.tex}}
+\paperref{r3}
+}
+\speak{
+A near-tie at the top-k boundary can select different experts under different kernels, even at identical weights. The original paper diagram shows inference selecting experts one and four, then reusing those selections when the training engine evaluates the old and updated policies. Beam selects eight of 256 experts.
+We reuse recorded IDs while recomputing gate values, activations, and outputs. The scatter is Ma and colleagues' result on Qwen3-30B-A3B at identical weights. Inference probability is horizontal and training probability is vertical. Replay pulls the green points much closer to the diagonal than the red points without replay. This is their measurement, not a Beam result.
+Now ask the same question inside inference: does processing a generated prefix again reproduce its expert choices? Token-by-token decode and batched prefill use different shapes and kernels. Trainer-side replay alone does not preserve the routes when inference rebuilds a prefix. The next example adds policy updates to that problem.
+}
+
+\talkslide{inference-replay-trace-base}{Some interesting RL pieces}{RL at scale / section target 22:00--36:00}{Introduce the weight versions and multi-turn trace before revealing cache handling and its two cautions.}{
+\def\replayannotations{0}
+\posttrainingpiece{3}{\centering\input{figures/inference-replay-trace.tex}}
+}
+\speak{
+This illustrative trace extends the behavior in Beam's report, Section 4.4.1, Figure 33, to two weight updates. The bar widths are not measured durations. One trajectory contains three turns and two tool calls; its weights change during the first and second turns.
+The same trajectory therefore crosses three weight versions. Before each new turn, inference processes the accumulated prefix. The next reveal shows how that interacts with the KV cache and recorded expert routes.
+}
+
+\talkslide{inference-replay-trace}{Some interesting RL pieces}{RL at scale / section target 22:00--36:00}{Reveal cache handling and both cautions on the unchanged trace.}{
+\posttrainingpiece{3}{\centering\input{figures/inference-replay-trace.tex}}
+}
+\speak{
+When inference adopts new weights, the running turn continues with its existing KV cache. At the next turn, recompute the accumulated prefix under current weights while replaying its recorded expert selections. The cache therefore changes, while the earlier tokens' discrete routes are preserved. Repeat after the second update; the final prefill covers the entire earlier context, not just the most recent turn. New context has no prior route record and is routed normally.
+Without re-prefill, inference would continue using a cache computed under older weights. Without replay during re-prefill, the prefix can take different expert routes from the recorded ones used by the trainer, increasing the trainer--inference mismatch.
+The token records retain their weight versions and expert choices. Reusing routes does not make an old cache current or eliminate all numerical differences. With changing weights, preserving earlier routes is an approximation.
+Source: \href{https://reflection.ai/documents/beam-model-tech-report\#page=67}{Beam Model Technical Report, Section 4.4.1, Figure 33}. Ma et al.'s Appendix B discusses the related partial-rollout alternatives; the next slide shows their exact table.
+}
+
+\talkslide{inference-replay-table}{Some interesting RL pieces}{RL at scale / section target 22:00--36:00}{Show Ma et al.'s original Appendix B table and circle the drawback of replay in re-prefill.}{
+\posttrainingpiece{3}{\centering\input{figures/routing-replay-table.tex}}
+\paperref{r3}
+}
+\speak{
+This is Table 5 from \href{https://arxiv.org/html/2510.11370v3\#A2}{Ma et al., Appendix B}. Their replay-in-re-prefill row recomputes the prefix cache with new weights while retaining its original routing masks. Both trajectory segments remain routing-consistent. Their stated drawback is ``Complex implementation.''
+The phrase ``Complex implementation'' is an understated summary of the bookkeeping involved: per-token, per-layer route records, inference prefill, trainer replay, and cache versions.
+The table analyzes a refresh at the partial-rollout boundary. Beam delays a running turn's cache refresh until the next turn, as in the preceding example. Routing consistency does not mean identical activations across weight versions or exact on-policy sampling.
+Replaying the route controls a discrete choice. We also need accurate probability and loss arithmetic, especially when the distributions we compare are close.
+}
+
+\talkslide{piece-softmax}{Ongoing: softmax and KL numerics}{RL at scale / section target 22:00--36:00}{End with ongoing work on softmax and divergence arithmetic. Preserve linked paper previews and first-release dates.}{
+\vfill\centering
+\begin{tikzpicture}[paper/.style={anchor=north west,draw=black!25,
+  fill=white,rounded corners=3pt,line width=.6pt,inner sep=1.8pt}]
+\node[paper] (softmaxpaper) at (0,0)
+  {\href{https://arxiv.org/abs/2610.31642v3}{\includegraphics[width=7.1cm,trim=8bp 13bp 8bp 3bp,clip]{assets/softmax-fix-opening.png}}};
+\node[paper] (divergencepaper) at (7.45,0)
+  {\href{https://arxiv.org/abs/2611.18511v2}{\includegraphics[width=7.1cm,trim=8bp 13bp 8bp 3bp,clip]{assets/divergence-numerics-opening.png}}};
+% Original arXiv v1 submission dates.
+\node[anchor=north,inner sep=0pt] at ([yshift=-.12cm]softmaxpaper.south)
+  {\detail{\href{https://arxiv.org/abs/2610.31642v1}{October 22, 2026}}};
+\node[anchor=north,inner sep=0pt] at ([yshift=-.12cm]divergencepaper.south)
+  {\detail{\href{https://arxiv.org/abs/2611.18511v1}{November 13, 2026}}};
+\end{tikzpicture}
+\vfill
+% First-page crops of the cited papers.
+% Titles and authors are visible in each preview; omit duplicate footer references.
+}
+
+\speak{
+Even matching execution paths can lose small probability differences in the loss calculation. Barron and colleagues study softmax and cross-entropy failures including probabilities rounding to one and cancellation of gradients. My extension studies divergence values and gradients near equality, including forward and reverse KL, sampled KL, and Jensen--Shannon divergence.
+This is ongoing work beyond the Beam report; the experiments isolate arithmetic rather than demonstrating a Beam training improvement.
+The next table separates the issues in divergence values from those in their gradients.
+}
+
+\talkslide{divergence-summary}{Ongoing: softmax and KL numerics}{RL at scale / section target 22:00--36:00}{Show the paper's summary of numerical issues in nearly equal categorical distributions, distinguishing forward values from gradients.}{
+% Published Table 1 from Amos (2026); preserve its entries and notation.
+\vfill\centering\includegraphics[width=\linewidth]{assets/divergence-numerics-summary.png}\par\vfill
+\paperref{divergence-numerics}
+}
+
+\speak{
+This table summarizes the numerical issues for nearly equal categorical distributions parameterized by logits. The columns separate the forward value from the gradient computation. The issues depend on the formulation: forward and reverse KL share cancellation in the value, while their gradients encounter different subtractions. The Monte Carlo estimators have their own failure modes.
+For the full-vocabulary reverse-KL objective coming next, the relevant row is KL-sum cancellation in the value and log-softmax subtraction in the gradient. These are arithmetic results from my paper, not measured Beam training improvements. They motivate checking both values and gradients when comparing teacher and student distributions.
+}
+
+\talkslide{formally-verified-numerics}{Even further: formally-verified numerics!}{RL at scale / section target 22:00--36:00}{Introduce George and Rush's work on formalizing numerical accuracy using the supplied screenshot.}{
+\vfill\centering
+\begin{tikzpicture}
+\node[draw=black!25,fill=white,rounded corners=3pt,line width=.6pt,inner sep=1.8pt] (verifiedpaper)
+  {\includegraphics[width=\linewidth,height=6.05cm,keepaspectratio,trim=0 0 150bp 0,clip]{assets/formally-verified-numerics.png}};
+\node[anchor=north,inner sep=0pt] at ([yshift=-.12cm]verifiedpaper.south)
+  {\detail{November 2026}};
+\end{tikzpicture}\par
+\vfill
+}
+
+\speak{
+A further direction is formal verification of numerical accuracy. This screenshot introduces Robert Joseph George and Sasha Rush's ``When Rounding Breaks Machine Learning,'' November 2026.
+}
+
+\talksection{Merging models with on-policy distillation}
+
+\talkslide{opd-roadmap}{Merging models with on-policy distillation}{Merging models with on-policy distillation / section target 36:00--44:00}{Separate specialists or joint training, probabilistic routing, and the full-vocabulary objective and its cost.}{
+\vfill\talkoverview{3}\vfill
+}
+
+\speak{
+We trained agentic and alignment specialists separately. Now we want one model with both sets of capabilities. I'll return to the pipeline and the reasons for separate teachers, compare other models' choices, then show our merge, teacher routing, and why full-vocabulary distillation was practical in the same system.
+}
+
+\talkslide{separate-teachers}{Why split into agentic and alignment?}{Merging models with on-policy distillation / section target 36:00--44:00}{Return to Beam's model overview and motivate developing the agentic and alignment branches separately before merging them.}{
+\def\provenancefocus{7}
+\vfill\centering\resizebox{.91\linewidth}{!}{\input{figures/model-provenance.tex}}\vfill
+}
+
+\speak{
+Here is the training pipeline again. The agentic and alignment branches start from the same midtrained checkpoint, then develop with their own SFT and RL tasks. Both ultimately supervise one student.
+Why do that separately? It gives us independent development and experimentation, but it creates a merge problem and can miss interactions between the capabilities. Let's look at those tradeoffs before comparing other models' choices.
+}
+
+\talkslide{model-splitting-tradeoffs}{Why split into agentic and alignment?}{Merging models with on-policy distillation / section target 36:00--44:00}{Easier iteration and independent recipes versus inconsistent behaviors, missed transfer, and consolidation cost.}{
+\def\provenancefocus{7}
+\vfill\centering\resizebox{.91\linewidth}{!}{\input{figures/model-provenance.tex}}%
+\tradeoffoverlay{
+  \comparisonentry{.25}{-1.00}{Easier iteration}{Isolate experiments and regressions}
+  \comparisonentry{.25}{-2.05}{Independent recipes}{Tune rewards, curricula, and schedules}
+  \comparisonentry{7.8}{-1.00}{Split-braining}{Experts can learn inconsistent behaviors}
+  \comparisonentry{7.8}{-2.05}{Missed transfer}{Less joint learning across task families}
+  \comparisonentry{7.8}{-3.10}{Consolidation cost}{Extra training and regression checks}
+}
+\vfill
+}
+\speak{
+Splitting the work lets us iterate on a subset of tasks and data and investigate regressions without changing every other training domain. Each branch can use its own rewards, curriculum, and schedule.
+By split-braining, I mean that experts can acquire inconsistent conventions or behaviors that a combined task needs to reconcile. For example, a task may require both agentic competence and careful safety or instruction-following behavior. Separate training provides fewer opportunities to learn that interaction jointly. Consolidation then adds its own compute and evaluation burden, and a merge may fail to retain every specialist gain.
+The question is whether the iteration benefits outweigh the costs of recovering cross-domain behavior and validating the merge. Other models make different choices about what to split and what to train jointly.
+}
+
+% Pipeline-comparison source locators: Mistral 4.5.2; Kimi 4.1.3; DeepSeek
+% 5.2.4; Nemotron Ultra 3.3/Figure 10 (count across program); Super MOPD phase
+% configs; MiMo-V2.6-Pro-MOPD card MOPD2; Inkling 2 Small "Joint RL".
+\talkslide{pipeline-comparison}{What other models do}{Merging models with on-policy distillation / section target 36:00--44:00}{Compare what each pipeline specializes and consolidates, with release months. Distinguish Inkling's two capability branches from Inkling 2 Small's joint RL run.}{
+\vfill
+\input{figures/training-pipeline-comparison.tex}
+\vfill
+}
+
+\speak{
+Specialists needn't be divided the way ours are. Mistral separates reasoning effort; Kimi crosses domains with efforts; DeepSeek uses more than forty domain teachers. Nemotron repeats consolidation with refreshed specialists: Ultra has more than ten across the program; 3.5 Super uses four plus a preservation teacher per stage. MiMo uses both RL and SFT teachers.
+Inkling illustrates the alternative. Its first release merged reasoning and agentic branches; the source doesn't establish an exact teacher-checkpoint count or an on-policy merge. Inkling 2 Small uses joint RL instead.
+The dates are public model-release months, rather than technical-report publication dates. Mistral was publicly available in October, with November documentation for general availability; DeepSeek's September entry is the original V4.1 Flash release, before its October refresh.
+Beam uses separate agentic and alignment teachers. Now let's see how we combine them with multi-teacher on-policy distillation.
+}
+
+\talkslide{opd}{Merging with multi-teacher on-policy distillation}{Merging models with on-policy distillation / section target 36:00--44:00}{The student generates trajectories; one frozen teacher supervises each rollout; the trainer updates the student with reverse KL.}{
+\begingroup\setlength{\parskip}{0pt}
+\centering
+{\Large$\displaystyle
+  \operatorname*{arg\,min}_{\theta}\quad
+  \tikzmarknode[inner sep=0pt,outer sep=0pt]{opdprompts}{\mathop{\mathbb{E}}\limits_{x\sim\mathcal{D}}}\quad
+  \tikzmarknode[inner sep=0pt,outer sep=0pt]{opdteachers}{\mathop{\mathbb{E}}\limits_{T\sim\operatorname{Bernoulli}(r(x))}}\quad
+  \left[\mathrm{D}_{\mathrm{KL}}\!\left(
+    \tikzmarknode[inner sep=0pt,outer sep=0pt]{opdstudent}{\pi}_\theta(\cdot\mid x)
+    \;\Vert\;
+    \tikzmarknode[inner sep=0pt,outer sep=0pt]{opdteacher}{\pi}_T(\cdot\mid x)
+  \right)\right]
+  $\par}
+\begin{tikzpicture}[remember picture,overlay]
+  \coordinate (opdannotationrow) at ([yshift=-.08cm]opdteachers.south);
+  \foreach \term/\caption in {opdprompts/Prompts,opdteachers/Teachers,opdstudent/Student,opdteacher/Teacher} {
+    \coordinate (opdleader) at (\term.south |- opdannotationrow);
+    \draw[black!40,line width=.65pt]
+      (opdleader) -- ++(0,-.27cm);
+    \node[anchor=north,inner sep=0pt] at ([yshift=-.35cm]opdleader)
+      {\detail{\caption}};
+  }
+\end{tikzpicture}
+\vspace{.90cm}
+{\color{black!20}\hrule height .4pt}
+\vspace{.35cm}
+\input{figures/mopd-overview.tex}\par
+\vfill\vspace{.45cm}
+\endgroup
+\slideref{\csname workauthors@hinton-kd\endcsname\enspace\textbullet\enspace
+  \csname workauthors@sequence-kd\endcsname\enspace\textbullet\enspace
+  \csname workauthors@opd\endcsname\enspace\textbullet\enspace
+  \csname workauthors@minillm\endcsname}
+}
+
+\speak{
+The student generates new trajectories. We choose one frozen teacher per rollout, based on the task family. That teacher supplies next-token distributions at the contexts the student visited, and the trainer updates the student with reverse KL.
+There is no external reward term. We reuse the rollout, weight-update, and router-replay infrastructure, adding teacher annotation and a distillation loss.
+The student starts with SFT on combined expert data and traces. SFT alone did not recover both specialists' performance; MOPD closes much of the remaining gap.
+
+The slide gives the sequence-level reverse-KL objective, averaging over tasks $x$ and one routed teacher $T$ per rollout. The dots range over outputs, and $r(x)$ is the task-dependent probability of choosing the agentic teacher. The implementation in \href{https://arxiv.org/pdf/2611.26358\#page=61}{report Section 4.3.1, Equation (4.1)} evaluates full-vocabulary next-token KL at student-generated prefixes, with equal weight per trainable token across the batch. We hold sampled contexts and teacher choices fixed during differentiation and use the trainer's current student probabilities inside the reverse KL. In the asynchronous system, the rollout-generating policy can be older than the current trainer.
+
+Background: \workref{hinton-kd}; \workref{sequence-kd}; \workref{opd}; \workref{minillm}.
+}
+
+% TODO (OPD slides): expand the distributed and asynchronous annotations.
+% - Distinguish student inference, frozen-teacher annotation, and distributed
+%   training; label weight synchronization and teacher-hidden-state transport.
+% - Show generation, annotation, and training overlapping, with rollout-policy
+%   versions potentially older than the trainer's current version.
+% - Emphasize that full-vocabulary KL uses current trainer probabilities for
+%   both vocabulary weights and student log probabilities, so it needs no
+%   sampled-token importance correction. Sampled contexts remain fixed and
+%   potentially stale; this does not correct their distribution to the current
+%   policy's context distribution. Source: Beam report Section 4.3.2,
+%   "What Student Probabilities to Use", https://arxiv.org/abs/2611.26358.
+\talkslide{opd-async}{We run OPD asynchronously}{Merging models with on-policy distillation / section target 36:00--44:00}{Student generation, teacher annotation, and training overlap. Trainer steps consume earlier completed batches while new rollouts are still being prepared.}{
+\vfill\centering
+\def\opdasyncintro{1}
+\begin{tikzpicture}
+  \draw[draw=black!25,fill=white,rounded corners=7pt,line width=.7pt]
+    (0,1.05) rectangle (14.4,-3.17);
+  \begin{scope}[shift={(7.2,-.635)},scale=1.1129032,transform shape]
+    \begin{scope}[shift={(-4.2,.8)}]
+      \input{figures/mopd-overlap.tex}
+    \end{scope}
+  \end{scope}
+\end{tikzpicture}
+\vfill
+}
+
+\speak{
+Student generation, teacher annotation, and training overlap. Each teacher annotates a completed student rollout, while other rollouts are still generating and the trainer updates from earlier completed batches. We do not wait for every running trajectory to finish before taking another training step. A rollout can therefore come from an older policy version than the trainer's current version. See report Sections 4.3.1--4.3.2 and 4.4.1.
+The timeline is illustrative; the bar widths are not measured runtimes. The displayed trainer steps do not consume the unfinished rollouts above them. The later full-vocabulary slide breaks out the loss computation within each trainer step.
+How do we distribute these stages? We reuse the infrastructure from RL.
+}
+
+\talkslide{opd-infrastructure}{OPD shares our distributed infrastructure}{Merging models with on-policy distillation / section target 36:00--44:00}{Reuse student generation, sandbox execution, batching, and weight synchronization; replace reward grading with frozen-teacher annotation and train with reverse KL.}{
+\def\beamopdloop{1}
+\input{figures/async-rl-loop-v2.tex}
+\vfill
+}
+
+\speak{
+This is the same distributed loop we saw in RL. The student generates trajectories using the same inference pool, rollout workers, and sandbox services. We retain weight synchronization and MoE routing replay.
+The teacher takes the place of the grader, but its input is the completed student trajectory, rather than just the final task outcome. One frozen teacher supplies next-token targets at the contexts the student visited. We pack those targets with the corresponding student tokens, and the trainer applies reverse KL instead of a reward-based update.
+The arrows show logical data flow. We need teacher targets at the student output positions. There are several ways to compute the KL from those targets.
+}
+
+\talkslide{reverse-kl-comparison}{Computing the KL}{Merging models with on-policy distillation / section target 36:00--44:00}{Compare student-sampled, top-k, and full-vocabulary reverse-KL computations at a fixed context. Distinguish the sampled estimator and top-k truncation, with optional tail mass, from the exact vocabulary sum.}{
+\vfill\centering
+{\large $D_{\mathrm{KL}}(p_\theta\|p_T)=\mathbb{E}_{y\sim p_\theta}\!\left[\log p_\theta(y)-\log p_T(y)\right]$\par}
+\vspace{.08cm}
+\input{figures/reverse-kl-comparison.tex}
+\vfill
+}
+
+\speak{
+At a fixed context, reverse KL is the student's expected log student probability minus log teacher probability. Here y is a next token.
+The sampled version estimates that expectation from student tokens. Full-vocabulary training sums over every token, using current student probabilities as both the log-ratio input and the weighting distribution. We differentiate that sum directly, holding the rollout contexts fixed; sampled training needs an appropriate gradient estimator.
+The \href{https://thinkingmachines.ai/blog/on-policy-distillation/}{Thinking Machines post by Kevin Lu} describes the student-sampled approach: compute teacher log probabilities on student-generated tokens and use their log-ratios in the RL update. Top-k logit distillation is another option. The displayed sum keeps the student's k most likely tokens, denoted $\mathcal V_k$, with their original probabilities and no renormalization. By itself, this restricted sum is not generally a KL divergence and can be negative. Optionally, aggregate the omitted tokens into one tail bin. For each model, define its probability outside the same student-selected set: $\rho_\theta=1-\sum_{y\in\mathcal V_k}p_\theta(y)$, and likewise for $\rho_T$. Adding $\rho_\theta\log(\rho_\theta/\rho_T)$ makes the objective the KL between two coarsened distributions. It preserves total tail mass but discards how that mass is distributed among omitted tokens. This coarsened KL is generally lower than full-vocabulary KL, not an unbiased estimate of it. Other top-k objectives select different tokens, renormalize, or omit the tail. The blog mentions top-k as a possibility but does not evaluate it; Beam uses the full vocabulary.
+The contexts can still come from stale rollouts. Top-p 0.99 controls generation; it is distinct from choosing which tokens enter the loss. First, consider the size of the full-vocabulary teacher targets.
+}
+
+\talkslide{token-level-kl}{Actually computing the KL}{Merging models with on-policy distillation / section target 36:00--44:00}{For completeness, expand the sequence-level reverse KL into an expectation over student traces and a conditional next-token expectation at each output-token position.}{
+\vfill\centering
+\input{figures/token-level-kl.tex}
+\vfill
+}
+
+\speak{
+Here $\pi$ denotes a distribution over complete responses and $p$ denotes a next-token distribution. For a fixed prompt $x$ and teacher $T$, the KL chain rule expands sequence-level reverse KL into an expectation over student-generated traces and a sum of conditional next-token KLs. The inner expectation over $v$ is one such conditional KL; it can be evaluated by summing over the vocabulary, as on the preceding slide. The expectation over traces and the sum over positions are essential to this equality; a token average on a single trace is not the sequence KL itself. For variable-length responses, the sequence includes its stopping token and $|y|$ counts its output tokens. The diagram shows next-token log-probabilities at position $t$, obtained by normalizing each model's logits.
+At output position $t$, the context is the prompt and preceding tokens $x,y_1,\ldots,y_{t-1}$. The sampled token $y_t$ determines the continuation context, while the conditional KL at that position sums over every candidate next token $v$. For agentic traces, preceding tool results also enter the context. With a shared environment, those tool transitions contribute no policy KL; prompt and tool-input tokens are context rather than loss positions.
+In training, we evaluate these conditional KLs on collected contexts, which can be stale, and aggregate eligible output positions using the batch's loss mask and normalization. We hold those contexts and the teacher distribution fixed while differentiating the current student's full vocabulary sum, including its probability weights. This is a per-context training surrogate: it does not differentiate through the distribution of rollout contexts and should not be equated with the exact gradient of the displayed sequence-level KL. The conditional sum needs no sampled-action importance ratio; stale-context distribution shift remains.
+}
+
+\talkslide{student-logit-choice}{Design choice: where to get student log-probs?}{Merging models with on-policy distillation / section target 36:00--44:00}{Highlight the student log-probability source: inference rollout log-probabilities or trainer log-probabilities. We use the latest student on the trainer, with contexts supplied by the rollout.}{
+\vfill\centering
+\def\studentlogitchoice{1}
+\input{figures/token-level-kl.tex}
+\vfill
+}
+
+\speak{
+The student log-probability source is a design choice: reuse log-probabilities from the inference rollout, or recompute them using the latest student on the trainer. Inference rollout log-probabilities are convenient because they are computed during generation, but they can be stale by the time an asynchronous trainer consumes the rollout. Trainer log-probabilities reflect the most recent student. We use the latest student on the trainer; the rollout still supplies the contexts. This lets us evaluate the conditional full-vocabulary KL using the current student's probabilities at each collected context. As on the preceding slide, we hold the contexts fixed during this update; this does not remove stale-context distribution shift.
+}
+
+\talkslide{full-vocab-annotation-cost}{Full-vocabulary distillation is hard}{Merging models with on-policy distillation / section target 36:00--44:00}{A 16K-output-token trace with 151,936 FP32 teacher logits at each position has roughly 10 GB of raw annotations. This motivates considering subsampling before introducing efficient full-vocabulary transport and computation.}{
+\vfill\centering
+\input{figures/full-vocab-annotation-cost.tex}
+\vfill
+}
+
+\speak{
+The teacher runs a causal forward pass over the prompt and student trace. Its next-token logits at prediction position $t$ depend on the prompt and preceding tokens $x,y_1,\ldots,y_{t-1}$. They score all possible next tokens before observing $y_t$. With causal masking, the teacher can evaluate these contexts together from the completed trace. We select the positions that predict the student output tokens; in an agentic trace, the preceding context also includes any tool results. The resulting matrix has one row per output prediction position and one column per vocabulary entry. The highlighted row illustrates a single next-token distribution; the drawn grid is illustrative.
+Here $N$ is the number of output prediction positions and $V$ is the vocabulary size. The estimate below instantiates these quantities for a Beam-sized example. Beam has 151,936 vocabulary entries, as documented in the technical report's architecture specification. For a trace with 16,384 output tokens and FP32 targets, the raw full-logit payload is $16{,}384\times151{,}936\times4=9{,}957{,}277{,}696$ bytes, or 9.96 decimal GB, rounded to about 10 GB on the slide. This counts one selected teacher's annotations at output-token positions only, excluding prompt and tool-input positions and other metadata.
+That is a per-trace payload estimate, not measured peak GPU memory or the payload our implementation actually transfers. Our implementation transports hidden states and computes logits in chunks; the later slides explain both. Keeping just the teacher log-probability at each student-generated token makes those annotations much smaller, as the next slide shows.
+}
+
+\talkslide{student-sampled}{Student-sampled distillation}{Merging models with on-policy distillation / section target 36:00--44:00}{Gather the teacher log-probability at each student-generated token. For 16,384 output positions in FP32, the retained teacher targets shrink from about 10 GB to 66 kB.}{
+\vfill\centering
+\input{figures/student-sampled-distillation.tex}
+\vfill\paperref{tm-opd}
+}
+
+\speak{
+The Thinking Machines blog's implementation queries the teacher for log probabilities on the tokens already sampled by the student. At each output position $t$, keep the entry for the student's token $y_t$. The matrix shows normalized teacher log probabilities; row $t$ conditions on the prompt and preceding tokens, while $y_t$ selects a column from that row. It is not an additional input to the teacher distribution at that position. The grid is illustrative, with omitted rows and vocabulary entries.
+The sampled log-ratio is the student's log probability minus the gathered teacher log probability. The blog uses its negative as a per-token advantage in an importance-sampling RL loss. This is a sampled estimator, with different gradient handling from the full-vocabulary sum.
+For the same Beam-sized example, one FP32 teacher value per output position requires 16,384 times four bytes: 65,536 bytes, or approximately 66 decimal kB (64 KiB), versus 9.96 GB for all vocabulary entries. This counts only teacher score values; it excludes token IDs, student probabilities, and other metadata. The reduction concerns retained or transferred annotations. Teacher evaluation and vocabulary normalization are still required, and an implementation need not materialize the entire matrix at once.
+Can we keep the full vocabulary without moving that large matrix? Our implementation makes that practical.
+}
+
+\talkslide{student-sampled-downside}{Student-sampled distillation}{Merging models with on-policy distillation / section target 36:00--44:00}{Reveal the sampled-token tradeoff on the unchanged diagram: sampling variance and importance weighting for stale asynchronous rollouts.}{
+\vfill\centering
+\input{figures/student-sampled-distillation.tex}\unskip
+\rlap{\input{figures/student-sampled-downside.tex}}
+\vfill\paperref{tm-opd}
+}
+
+\speak{
+Keeping one teacher score per position reduces the annotation payload, but the sampled-token update has variance from sampling the next token. The exact full-vocabulary sum removes this conditional token-sampling variance; prompt and context sampling still contribute variance.
+When an asynchronous rollout sampled tokens from an older policy $q$, estimating the current student's token-level expectation requires importance weights $p_\theta(y\mid c)/q(y\mid c)$ at the fixed context $c$, assuming the behavior distribution covers the target's support. Without correction, the expectation is over the behavior policy. The Thinking Machines implementation saves rollout log probabilities and uses an importance-sampling RL loss with the sampled negative log-ratio as the per-token advantage. Clipping or fixed advantages can introduce approximation, and token-level weights do not correct the distribution of stale contexts. Truncated generation also limits support.
+Full-vocabulary KL evaluates every token under the current student at each retained context, so it needs no token-action importance ratio. It still trains on the collected contexts, which can be stale. Can we keep that full-vocabulary signal without moving ten gigabytes per trace?
+}
+
+\talkslide{full-vocab-choice}{Full-vocab OPD is cheap!\texorpdfstring{\enspace{\mdseries\color{NoteGray}with the right infra}}{ with the right infra}}{Merging models with on-policy distillation / section target 36:00--44:00}{Introduce the two numbered costs on a standalone asynchronous timeline. The following detail slides use a horizontal topic row to focus on each cost.}{
+\vfill\centering
+\begin{tikzpicture}
+  \draw[draw=black!25,fill=white,rounded corners=7pt,line width=.7pt]
+    (0,1.90) rectangle (14.4,-3.17);
+  \begin{scope}[shift={(7.2,-.635)},scale=1.1129032,transform shape]
+    \begin{scope}[shift={(-4.2,.8)}]
+      \input{figures/mopd-overlap.tex}
+    \end{scope}
+  \end{scope}
+\end{tikzpicture}
+\vfill
+\slideref{More details: \href{https://arxiv.org/pdf/2611.26358\#page=62}{section~4.3.2 of Beam's tech report}}
+}
+
+\speak{
+We use the full vocabulary, and it ran at roughly the same wall time as student-sampled MOPD in our system. We do not truncate either distribution in the loss. This is an observation about the complete implementation: asynchronous overlap, a smaller transport payload, and a memory- and compute-efficient loss kernel.
+Start with the work we already do: generate student rollouts, annotate them with a teacher, and train on completed batches. Full-vocabulary MOPD adds two pieces: transporting teacher hidden states and reconstructing the output distributions for reverse KL. Both fit into the asynchronous pipeline.
+The first annotation points down to hidden-state transport; the second, ``Efficient KL computation,'' sits below the trainer and points up to teacher-head reconstruction, highlighted in the narrow purple trainer segments. Computing the full-vocabulary loss includes executing the cached teacher LM head to reconstruct logits, as well as the KL reduction. The step labels replace the forward/backward breakdown so the new work is easy to see. I will derive the payload estimate and explain the computation next.
+Rollout timing remains schematic. Transfer ticks mark the communication step; their widths are not duration estimates. The transfer estimate on the next slide is 34 ms for targets at 16,384 output-token positions in FP32 at an illustrative 10 GB/s, counting bandwidth alone. Trainer segment widths use a separate matmul-FLOP proxy: the two teacher-head projections in loss forward and backward cost $4dV/(6P+4dV)\approx2.2\%$ of the step at $d=5{,}120$, $V=151{,}936$, and rounded active-parameter count $P=23$B. The purple loss segment sits between the student forward and backward portions, using $2P$ and $4P$ for their respective matmul-FLOP proxies. Its width is not a measured runtime fraction. Steps consume earlier completed batches while the displayed rollouts are still being prepared. Transfers overlap with other rollouts and training; summing every transfer's latency would overstate the elapsed cost.
+For timing context, the next slide assumes 50 output tokens per second. Generating 16,384 tokens then takes 327.68 seconds, about 5.5 minutes. This is a decode-only estimate, excluding prefill, tools, and waiting. For comparison, \href{https://reflection.ai/documents/beam-model-tech-report\#page=30}{report Section 4.1.2} gives approximately 12 minutes for the median RL rollout across task types and lengths, about two percent longer than an hour, and some exceeding six hours. Neither this aggregate measurement nor the illustrative decode estimate puts all timeline rows on a measured time scale.
+The trainer keeps updating while a trajectory's hidden states are in transit, so that transfer can make the trajectory older by the time we train on it. Under the illustrative rates on the next slide, the bandwidth-only transfer time is small relative to generation. The published report establishes the overall wall-time comparison with sampled-token OPD; it does not separately measure the transfer's effect on staleness or generation throughput.
+That is an end-to-end observation for our implementation. Transfers and vocabulary operations still have costs; they just aren't the dominant bottleneck here. Let's look at the two pieces: first the smaller payload, then the blockwise loss computation.
+}
+
+
+\talkslide{hidden-states}{Full-vocab OPD is cheap!\texorpdfstring{\enspace{\mdseries\color{NoteGray}with the right infra}}{ with the right infra}}{Merging models with on-policy distillation / section target 36:00--44:00}{Highlight hidden-state transport in the shared topic row and show its mechanism and payload estimate; cite DeepSeek-V4's use of the approach.}{
+\fullvocabpiece{1}{\def\opddetail{1}\input{figures/mopd-cost-details.tex}}
+\vfill\paperref{deepseek-v4}
+\slideref{More details: \href{https://arxiv.org/pdf/2611.26358\#page=62}{section~4.3.2 of Beam's tech report}}
+}
+
+\speak{
+The teacher's final layer expands a 5,120-dimensional hidden state into 151,936 vocabulary logits. That expansion is expensive to move across the network. We can move the smaller vector and do the expansion where the loss is computed: the trainer caches the selected teacher's frozen output head, multiplies the hidden states by it, and applies the teacher's native softcap and normalization. We still compare the full output distributions; this is not a hidden-state matching loss or a top-k approximation.
+DeepSeek-V4 describes the same idea in Section 5.2.2. It caches last-layer teacher hidden states, retrieves them at training time, and reconstructs logits with the corresponding prediction head. Its transfers run asynchronously. Beam's report cites that approach too.
+For a concrete estimate, take 16K to mean 16,384 output tokens, with one teacher target per generated-token position and four bytes per value for both target representations. This payload estimate excludes extra prompt and tool-input positions; transferring targets for those positions too would add to it. Full logits would be 9.96 GB, compared with 336 MB of hidden states, using decimal units. That saves 9.62 GB of payload per trace, or 96.6 percent. In binary units the sizes are 9.27 GiB and 0.3125 GiB. These are the sizes of the complete target tensors, not total or peak GPU memory: packing, sharding, and chunking determine how much is resident at once.
+Assume 50 output tokens per second for the generation estimate. Dividing 16,384 by 50 gives 327.68 seconds, rounded to 5.5 minutes on the slide. This estimates decoding alone and excludes prefill, tool execution, and queueing. The rate is an illustrative assumption, not a measured 16K RL trajectory or a claim of constant throughput at all context lengths. The FP32 label describes the transferred targets, not the generation model.
+At an illustrative 10 gigabytes per second, equivalent to 80 gigabits per second, payload divided by bandwidth gives 996 milliseconds versus 33.6 milliseconds, rounded to 1.0 s and 34 ms on the slide. That saves about 962 milliseconds of ideal transfer time. These are bandwidth-only estimates for one transfer of one selected teacher's targets. Actual time depends on effective bandwidth, contention, serialization, and any additional hops. The bandwidth is not a measurement of our deployment.
+The head itself also takes memory: about 3.11 GB per teacher if stored in FP32, before sharding. It is reused across traces, so it is not part of the per-trace payload comparison. Reconstruction adds trainer computation. Token positions and teacher identities stay aligned through packing and sharding, and each model's own softcap and normalization preserve its native distribution. Now compare the generation and transfer times under these assumptions.
+}
+
+\talkslide{hidden-states-comparison}{Full-vocab OPD is cheap!\texorpdfstring{\enspace{\mdseries\color{NoteGray}with the right infra}}{ with the right infra}}{Merging models with on-policy distillation / section target 36:00--44:00}{Reveal the generation-versus-transfer comparison on the unchanged transport slide: circles, a continuous connector, and a large red exclamation mark beside it.}{
+\fullvocabpiece{1}{\def\opddetail{1}\def\transportcomparison{1}\input{figures/mopd-cost-details.tex}}
+\vfill\paperref{deepseek-v4}
+\slideref{More details: \href{https://arxiv.org/pdf/2611.26358\#page=62}{section~4.3.2 of Beam's tech report}}
+}
+
+\speak{
+Under the displayed assumptions, generation takes about 5.5 minutes and ideal hidden-state transfer takes 34 milliseconds. The circles connect those two estimates without repeating either value. This is a comparison of decoding time and bandwidth-only transfer time, not a measured end-to-end speedup.
+The next step is to reconstruct the logits in chunks so we never allocate the full 9.96 GB tensor at once.
+}
+
+\talkslide{tiling}{Full-vocab OPD is cheap!\texorpdfstring{\enspace{\mdseries\color{NoteGray}with the right infra}}{ with the right infra}}{Merging models with on-policy distillation / section target 36:00--44:00}{Introduce the custom kernel, show its memory and compute benefits, then illustrate C token positions at a time with the full vocabulary in the original report tiling figure.}{
+\fullvocabpiece{2}{\def\opddetail{2}\input{figures/mopd-cost-details.tex}}
+% Published report: Section 4.3.2; the blocking subsection starts on page 62.
+\slideref{More details: \href{https://arxiv.org/pdf/2611.26358\#page=62}{section~4.3.2 of Beam's tech report}}
+}
+
+\speak{
+We form paired student and teacher logit chunks for C token positions, keeping the whole vocabulary in each chunk. Tiled reductions compute the KL without also materializing chunk-wide probability and log-probability tensors.
+After the reduction, we release the logits. Backward recomputes them using saved normalization statistics. This reduces temporary logit storage from N times V to C times V. Hidden states and output heads remain allocated.
+The output-head matrix multiplications are separate from the fused reductions. This follows the same IO-aware idea as FlashAttention: tile the work, save compact statistics, and recompute instead of retaining large intermediate tensors.
+The frozen head has $5{,}120\times151{,}936=777{,}912{,}320$ weights. One projection costs $2dV$, about 1.56 GFLOPs per token or 25.5 TFLOPs for 16,384 positions. That is about 3.4 percent of one model forward using the rounded $P=23$B active-parameter proxy. A trainer step also includes backward, and our chunked loss projects the teacher head twice: once in loss forward and once when recomputing logits during backward (report Section 4.3.2). Using the report's $6P$ training proxy from Section 6.5, those two projections cost $4dV=3.11$ GFLOPs per token against $6P=138$ GFLOPs for student forward and backward. Their share of the illustrated total is $4dV/(6P+4dV)\approx2.2\%$, which sets the purple width exactly.
+This is a parameter-matmul estimate, not a measured latency fraction or the total overhead of full-vocabulary distillation. It omits attention-core operations, optimizer work, communication, student-logit recomputation, vocabulary reductions, and other activation recomputation. It assumes one teacher target per student token. Different dtypes and matrix shapes can have different achieved throughput.
+Reconstruction happens during the loss after the student forward, and again during loss backward before propagating student gradients. The schematic groups the cost of those two projections between the student forward and backward portions of each trainer bar; it does not show the individual operations within the loss. We already have the hidden states and frozen head, so reconstruction does not rerun the teacher transformer or require teacher gradients.
+
+Together, hidden-state transport and the blockwise kernel make the full-vocabulary loss practical. Here is how we route tasks between the two teachers.
+}
+
+\talkslide{routing}{Probabilistic teacher routing}{Merging models with on-policy distillation / section target 36:00--44:00}{Task families need different combinations of the teachers' capabilities; select a teacher independently for each rollout.}{
+\vfill
+\begingroup
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}m{\dimexpr\linewidth-4.2cm-4\tabcolsep\relax}>{\centering\arraybackslash}m{2.1cm}>{\centering\arraybackslash}m{2.1cm}@{}}
+\toprule
+\textbf{Task families} & \textbf{Agentic} & \textbf{Alignment} \\
+\midrule
+\addlinespace[.2cm]
+Code, SWE, terminal, STEM, search\newline Reasoning-only tool use & 100\% & 0\% \\
+\addlinespace[.35cm]
+General tool use: mixed datasets & 60\% & 40\% \\
+\addlinespace[.35cm]
+Instruction following, grounded queries, long context & 50\% & 50\% \\
+\addlinespace[.35cm]
+Conversation, calibration, identity, safety & 0\% & 100\% \\
+\addlinespace[.2cm]
+\bottomrule
+\end{tabular}\par
+\endgroup
+\vfill
+}
+
+\speak{
+Different tasks call for different strengths. Coding, terminal, math, science, and search go to the agentic teacher. Conversation, calibration, identity, and safety go to the alignment teacher.
+For tasks that need both, we sample the teacher independently for each rollout. Instruction following, grounded queries, and long-context tasks use a fifty-fifty split. Mixed tool-use datasets use sixty-forty.
+Workflow automation is a good example: it needs reasoning to coordinate actions and careful instruction following to respect the user's requirements. Routing lets both experts supervise that family without averaging their distributions at each token.
+What does the resulting merge recover from each teacher?
+}
+
+\talkslide{transfer}{Our merge result}{Merging models with on-policy distillation / section target 36:00--44:00}{Reproduce all rows and both teachers from the report comparison; the merged student broadly recovers the specialists, with some remaining gaps.}{
+\vfill
+\begingroup\fontsize{9.5}{10}\selectfont\renewcommand{\arraystretch}{.85}
+\begin{tabularx}{\linewidth}{@{}Xrr>{\color{ReflectionGreen}\bfseries}r@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Teachers}} & \textbf{Merged student} \\
+\cmidrule(lr){2-3}
+\textbf{Benchmark} & Agentic & Alignment & Beam \\
+\midrule
+DeepSWE v1.1 & 43.4 & -- & 40.2 \\
+SWE-Bench Pro v1 & 62.2 & -- & 67.1 \\
+Terminal-Bench v2.1 & 77.7 & -- & 80.1 \\
+SWE Atlas Codebase QnA & 29.3 & -- & 32.5 \\
+SWE-bench Multilingual & 75.7 & -- & 77.7 \\
+SWE-bench Verified & 80.6 & -- & 81.1 \\
+\addlinespace[2.5pt]
+AIME 2026 & 97.3 & -- & 96.9 \\
+HLE (no tools) & 36.1 & -- & 35.2 \\
+SciCode & 47.2 & -- & 49.5 \\
+GPQA Diamond & 90.2 & -- & 90.0 \\
+\addlinespace[2.5pt]
+$\tau^3$ Banking & -- & 26.0 & 35.1 \\
+AA-LCR & 66.3 & 78.0 & 78.7 \\
+LongBench v2 & -- & 63.1 & 66.8 \\
+IFBench & -- & 77.3 & 79.3 \\
+AA-Omniscience v1 public (index) & 0.2 & 10.7 & 11.3 \\
+\bottomrule
+\end{tabularx}\endgroup
+\vfill
+}
+
+\speak{
+The merged student broadly recovers both teachers' capabilities. It is competitive with the agentic teacher on coding, math, and science, matches or exceeds the alignment teacher on its tasks, and exceeds the stronger teacher where both supervise a task family.
+The table shows the whole comparison. Gains include SWE-Bench Pro and Terminal-Bench; DeepSWE is a remaining gap. On AA-LCR, where both teachers supervise, the student scores above both. This is a useful result from a relatively straightforward combination of SFT initialization, teacher routing, and on-policy distillation.
+These comparisons use temperature one and reasoning effort 512, except IFBench at 256. The opening benchmark comparison uses temperature 0.7, so those scores should not be treated as identical evaluation settings.
+That completes the merge. Let me return to the three parts of the talk.
+}
+
+
+
+\talksection{Closing}
+
+\talkslide{closing}{Post-training Beam}{Closing / section target 44:00--45:00}{Return to the three portions, their concrete results, and the broader team effort and report scope.}{
+\vfill\talkoverview{0}\vfill
+\presentationslink{OutlineMuted}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north east,inner sep=0pt]
+    at ([xshift=-.65cm,yshift=-.35cm]current page.north east)
+    {\includegraphics[width=2.1cm]{assets/beam-mark.pdf}};
+\end{tikzpicture}
+}
+
+\speak{
+Those are the three portions I wanted to share. Tasks and graders determine what behavior gets reinforced, including the shortcuts we need to catch and the safety demonstrations we construct.
+At scale, the learning algorithm depends on the system that generates and processes its experience. We saw continued gains through the end of training, while paying attention to effort, staleness, and numerical consistency.
+Finally, MOPD brought the two specialists into one model. Probabilistic routing handled overlapping tasks, and hidden-state transport with a blockwise kernel made full-vocabulary distillation cost roughly the same wall time as our sampled-token implementation.
+
+This talk leaves out substantial work on safety and security evaluations, prompt injection, red-teaming, quantization, and the broader training foundation. The technical report covers those efforts. Thanks to everyone who built Beam, and thank you.
+}
+
+\end{document}

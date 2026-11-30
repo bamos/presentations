@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 102.5 49">
+  <title>Beam</title>
+  <desc>Vector reconstruction of https://bamos.github.io/images/publications/reflection2026beam.png</desc>
+  <g fill="none" stroke="#233C0B" stroke-width="3.8">
+    <circle cx="24.5" cy="24.5" r="22.6"/>
+    <circle cx="24.5" cy="34" r="13.1"/>
+  </g>
+  <circle cx="78" cy="24.5" r="24.5" fill="#233C0B"/>
+</svg>

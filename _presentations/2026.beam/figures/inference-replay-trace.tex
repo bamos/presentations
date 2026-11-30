@@ -1,0 +1,66 @@
+% Illustrative three-turn trace, extending Beam report Figure 33 to two updates.
+% Weight updates occur within turns; full prefix recomputation waits until
+% the next turn. Horizontal widths do not encode measured durations.
+% Both physical builds reserve the same bounds; the first hides annotations.
+\providecommand{\replayannotations}{1}
+\begin{tikzpicture}[
+  font=\small,every node/.style={anchor=center,inner sep=0pt},
+  phase/.style={draw=black!30,fill=Accent!10,rounded corners=2pt,line width=.7pt},
+  leader/.style={draw=black!45,line width=.7pt}]
+\path[use as bounding box] (0,0) rectangle (14.7,-5.35);
+\node[anchor=north west,font=\Large] at (0,0)
+  {Inference-time router replay\hspace{.18cm}\detail{\Large Replay in re-prefill}};
+\begin{scope}[yshift=-.15cm]
+\node[anchor=west] at (0,-1.32) {Weights};
+\path[fill=Accent!16] (1.8,-1.10) rectangle (4,-1.54);
+\path[fill=purple!16] (4,-1.10) rectangle (8.5,-1.54);
+\path[fill=ReflectionGreen!15] (8.5,-1.10) rectangle (14.5,-1.54);
+\node at (2.9,-1.32) {$v$};
+\node at (6.25,-1.32) {$v+1$};
+\node at (11.5,-1.32) {$v+2$};
+\foreach \x in {4,8.5}{
+  \node[anchor=south] at (\x,-.73) {\detail{Weight update}};
+  \draw[-{Latex[length=1.6mm]},black!50,line width=.8pt]
+    (\x,-.78) -- (\x,-1.08);
+  \draw[black!40,dashed,line width=.7pt] (\x,-1.56) -- (\x,-2.72);
+}
+\node[anchor=west] at (0,-2.3) {One trace};
+\node at (3.3,-1.79) {\detail{Turn 1}};
+\node at (7.575,-1.79) {\detail{Turn 2}};
+\node at (12.425,-1.79) {\detail{Turn 3}};
+\path[phase] (1.8,-1.99) rectangle (4.8,-2.61);
+\path[phase] (7.05,-1.99) rectangle (9.5,-2.61);
+\path[phase] (11.75,-1.99) rectangle (14.5,-2.61);
+\node at (3.3,-2.3) {Decode};
+\node at (8.275,-2.3) {Decode};
+\node at (13.125,-2.3) {Decode};
+\foreach \xa/\xb in {4.8/5.65,9.5/10.35}{
+  \path[fill=black!7] (\xa,-2.05) rectangle (\xb,-2.55);
+  \node[font=\footnotesize,text=NoteGray] at ({(\xa+\xb)/2},-2.3) {Tool};
+}
+\foreach \xa/\xb in {5.65/7.05,10.35/11.75}{
+  \path[phase,draw=ReflectionGreen!65!gray,fill=ReflectionGreen!12]
+    (\xa,-1.99) rectangle (\xb,-2.61);
+  \node[font=\footnotesize] at ({(\xa+\xb)/2},-2.3) {Prefill};
+  \ifnum\replayannotations=1
+  \draw[leader] ({(\xa+\xb)/2},-2.65) -- ({(\xa+\xb)/2},-2.98);
+  \node at ({(\xa+\xb)/2},-3.24) {Rebuild KV cache};
+  \node at ({(\xa+\xb)/2},-3.63) {\detail{Replay recorded routes}};
+  \fi
+}
+\ifnum\replayannotations=1
+\draw[leader] (3.3,-2.65) -- (3.3,-2.98);
+\node at (3.3,-3.24) {Keep KV cache};
+\node at (3.3,-3.63) {\detail{Running turn}};
+\fi
+\end{scope}
+\ifnum\replayannotations=1
+\draw[-{Latex[length=2mm]},black!40,line width=.7pt]
+  (1.8,-4.15) -- (14.5,-4.15);
+\node[anchor=base east] at (14.5,-4.02) {\detail{Time}};
+\node[anchor=base west] at (0,-4.75)
+  {\cautionsymbol\hspace{.12cm}Without re-prefill, inference would use a \textbf{stale KV cache}};
+\node[anchor=base west] at (0,-5.25)
+  {\cautionsymbol\hspace{.12cm}Without replay in re-prefill, the \textbf{trainer--inference mismatch} is higher};
+\fi
+\end{tikzpicture}

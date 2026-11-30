@@ -1,0 +1,46 @@
+% Model computation only; distributed optimizer mechanics follow separately.
+\definecolor{PrecisionBF}{HTML}{557EA0}
+\definecolor{PrecisionFP}{HTML}{87729D}
+\begin{tikzpicture}[
+  every node/.style={anchor=center},
+  font=\small,
+  bf/.style={draw=PrecisionBF,fill=PrecisionBF!9},
+  fp/.style={draw=PrecisionFP,fill=PrecisionFP!9},
+  box/.style={rounded corners=4pt,line width=.9pt,inner sep=5pt,
+    minimum height=.8cm,align=center},
+  addition/.style={circle,draw=PrecisionFP,fill=PrecisionFP!9,
+    line width=.9pt,inner sep=0pt,minimum size=.34cm},
+  flow/.style={-{Latex[length=1.8mm]},draw=black!50,line width=.9pt}]
+\path[use as bounding box] (0,0) rectangle (14.7,4.5);
+\node[anchor=west,inner sep=0pt,font=\bfseries] at (0,4.2)
+  {Model computation\hspace{.18cm}\normalfont\detail{(training and inference)}};
+\node[anchor=east,inner sep=0pt] at (14.7,4.2)
+  {{\color{PrecisionBF}BF16}\quad{\color{PrecisionFP}FP32}};
+\node[font=\small\bfseries] at (1.15,3.5) {3 dense layers};
+\node[font=\small\bfseries] at (7.7,3.5) {49 MoE layers};
+\draw[black!20,rounded corners=5pt,line width=.7pt]
+  (2.95,0) rectangle (12.45,3.18);
+\node[box,bf,minimum width=2.3cm,minimum height=1.2cm]
+  (dense) at (1.15,2.55) {Attention\\Dense MLP};
+\node[box,bf,minimum width=1.8cm] (attn) at (4.25,2.55) {Attention};
+\node[box,fp,minimum width=1.55cm] (router) at (6.8,2.55) {Router};
+\node[box,bf,minimum width=1.7cm] (experts) at (8.85,2.55) {Experts};
+\node[box,fp,minimum width=1.8cm] (combine) at (11.15,2.55) {Combine};
+\node[box,fp,minimum width=1.7cm] (head) at (13.85,2.55) {LM head};
+\draw[flow] (router)--(experts);\draw[flow] (experts)--(combine);
+% The continuous residual path supplies each sublayer, receives its update,
+% and carries the updated state onward. Dense-layer internals stay grouped.
+\node[addition] (attention-add) at (4.25,1.3) {$+$};
+\node[addition] (moe-add) at (11.15,1.3) {$+$};
+\draw[flow,draw=PrecisionFP] (dense.east) -- (attn.west);
+\draw[flow,draw=PrecisionFP,rounded corners=2pt]
+  (2.7,2.55) -- (2.7,1.3) -- (attention-add.west);
+\draw[flow,draw=PrecisionFP] (attn.south) -- (attention-add.north);
+\draw[flow,draw=PrecisionFP] (attention-add.east) -- (moe-add.west);
+\draw[flow,draw=PrecisionFP,rounded corners=2pt] (5.6,1.3) |- (router.west);
+\draw[flow,draw=PrecisionFP] (combine.south) -- (moe-add.north);
+\draw[flow,draw=PrecisionFP,rounded corners=2pt]
+  (moe-add.east) -- (13.85,1.3) -- (head.south);
+\node[inner sep=0pt] at (7.7,.65)
+  {Residual stream\hspace{.18cm}\detail{FP32 additions}};
+\end{tikzpicture}

@@ -27,6 +27,7 @@ exclude:
   - vendor/gems/
   - vendor/ruby/
   - _presentations/2026.advgame/
+  - _presentations/2026.beam/
 
 collections:
   presentations:

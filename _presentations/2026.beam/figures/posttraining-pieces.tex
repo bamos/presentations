@@ -1,0 +1,29 @@
+% Fixed navigation for the overview and its three compact detail overlays.
+% Physical builds use talkslide so every reveal has matching speaker notes.
+\newcommand{\posttrainingpiece}[2]{%
+  \begin{tikzpicture}[remember picture,overlay]
+  \begin{scope}[shift={([xshift=.65cm,yshift=-1.65cm]current page.north west)}]
+    \draw[black!18,line width=.6pt] (0,-.60) -- (14.7,-.60);
+    \foreach \i/\topic/\x in {
+      1/{Token efficiency}/2.45,
+      2/{Mixed precision}/7.35,
+      3/{Router replay and numerics}/12.25}{%
+      \ifnum#1=0\relax
+        \def\piecetone{ReflectionText}%
+      \else
+        \ifnum#1=\i\relax\def\piecetone{ReflectionGreen!65!gray}%
+        \else\def\piecetone{black!30}\fi
+      \fi
+      \node[anchor=base,inner sep=0pt,text=\piecetone,
+        font=\small\bfseries] (piece-tab-\i) at (\x,-.25) {\topic};
+      \ifnum#1=\i\relax
+        \draw[ReflectionGreen!65!gray,line width=2pt]
+          (piece-tab-\i.west |- 0,-.60) -- (piece-tab-\i.east |- 0,-.60);
+      \fi
+    }
+    \ifnum#1>0\relax
+      \node[anchor=north west,inner sep=0pt] at (0,-.85)
+        {\begin{minipage}[t][5.40cm][c]{14.7cm}\small#2\end{minipage}};
+    \fi
+  \end{scope}
+  \end{tikzpicture}}

@@ -1,0 +1,64 @@
+% All task families from model-categories.tex, without specialist ownership.
+% Trim the illustration's white top margin in TeX.
+\begin{tikzpicture}[remember picture,y=.95cm,
+  box/.style={draw=black!45,fill=black!3,rounded corners=6pt,
+    line width=1.1pt,align=center,inner xsep=5pt,inner ysep=8pt,
+    font=\sffamily\small,minimum height=1.05cm},
+  flow/.style={-{Latex[length=2.6mm,width=1.9mm]},line width=1.2pt,
+    draw=black!60},
+  task/.style={anchor=base west,inner sep=0pt,font=\sffamily\small}]
+  \node[task] at (0,5.90)
+    {\textbf{Goal:} Add an end-to-end signal for every practical use case};
+  \draw[black!20,line width=.7pt] (0,5.52) -- (14.65,5.52);
+  \node[task] at (7.10,5.08) {Beam's run: \textbf{1M+ tasks}, \textbf{100M+ rollouts}};
+
+  \foreach \label [count=\i from 0] in {
+    Software engineering,Terminal use,Competitive coding,Math and science,
+    Web search,Knowledge work,General tool use,Safety,Model identity,
+    Accuracy / calibration,Context faithfulness,Instruction following,
+    User-agent collaboration,Helpfulness} {
+    \node[task,outer sep=0pt] (task\i) at (0,{5.08-.39*\i}) {\label};
+  }
+
+  % A shaded cone with a visible rim, mixed incoming paths, and a short neck.
+  % The crossings suggest the varied task mixture rather than separate lanes.
+  \path[shade,left color=black!18,right color=black!7,draw=black!40,
+    line width=1pt,line join=round]
+    (4.85,5.35) .. controls (5.42,4.45) and (5.74,3.06) .. (6.03,2.88)
+    -- (6.30,2.88) -- (6.30,2.34) -- (6.03,2.34)
+    .. controls (5.74,2.16) and (5.42,.77) .. (4.85,-.13) -- cycle;
+  \fill[white] (4.85,2.61) ellipse [x radius=.30cm,y radius=2.603cm];
+  \foreach \i in {0,...,13} {
+    \pgfmathsetmacro{\tasky}{5.20-.39*\i}
+    \pgfmathsetmacro{\inlety}{.15+4.9*mod(5*\i+3,14)/13}
+    \pgfmathsetmacro{\middley}{2.61+.43*(\inlety-2.61)+.22*sin(\i*71)}
+    \pgfmathsetmacro{\outlety}{2.61+.17*sin(\i*137)}
+    \draw[black!38,opacity=.75,line width=.65pt]
+      (task\i.east) -- (3.95,0 |- task\i.east)
+      .. controls (4.22,{\tasky+.2*sin(\i*53)}) and (4.40,{\inlety-.3*cos(\i*41)}) .. (4.85,\inlety)
+      .. controls (5.04,{\inlety+.16*sin(\i*37)}) and (5.22,\middley) .. (5.38,\middley)
+      .. controls (5.65,{\middley-.25*cos(\i*59)}) and (5.87,\outlety) .. (6.25,\outlety);
+  }
+  \draw[black!40,line width=1pt] (4.85,2.61) ellipse [x radius=.30cm,y radius=2.603cm];
+  \draw[black!35,line width=.6pt] (6.30,2.61) ellipse [x radius=.04cm,y radius=.2565cm];
+
+  \node[box,draw=Accent,fill=Pale,text width=1.75cm] (model) at (7.75,2.61)
+    {\textbf{Model}};
+  \node[box,text width=3.75cm] (signal) at (12.55,2.61)
+    {Verifiable reward\\or judge signal};
+  \draw[flow] (6.30,2.61) -- (model.west);
+  \draw[flow] (model.east) -- node[above=5pt,inner sep=0pt,font=\sffamily\small]
+    {Response} (signal.west);
+  \draw[flow,rounded corners=7pt] (signal.south) -- (12.55,.66)
+    -- (7.75,.66) -- (model.south);
+  \node[inner sep=0pt,font=\sffamily\small] at (10.15,.95) {Training update};
+
+  \begin{scope}[overlay,shift={([xshift=-.65cm,yshift=-.20cm]current page.north east)}]
+    \path[draw=black!25,fill=white,rounded corners=5pt,line width=.8pt]
+      (-3.6,0) rectangle (0,-1.50);
+    \node[anchor=north,font=\sffamily\small\mdseries,inner sep=0pt] at (-1.8,-.12)
+      {climb all the tasks};
+    \node[anchor=north,inner sep=0pt] at (-1.8,-.55)
+      {\includegraphics[width=2.25cm,height=.82cm,keepaspectratio,trim=0 0 0 70,clip]{assets/climb-all-the-tasks-meme.png}};
+  \end{scope}
+\end{tikzpicture}

@@ -1,0 +1,24 @@
+% Course-driven mathematics generation, based on report Figure 22.
+\begin{tikzpicture}[
+  stage/.style={rounded corners=5pt,line width=1pt,draw=ReflectionGreen!55,
+    fill=ReflectionGreen!4,minimum width=2.10cm,minimum height=2cm,inner sep=0pt},
+  heading/.style={anchor=north,font=\small\bfseries,inner sep=0pt},
+  body/.style={anchor=north,font=\small,align=center,text width=1.85cm,inner sep=0pt},
+  flow/.style={-{Latex[length=2mm]},draw=black!55,line width=1pt}]
+  \path[use as bounding box] (0,1.1) rectangle (14.7,-1.6);
+  \foreach \name/\x/\title/\description in {
+    areas/1.05/{38 areas}/{Graduate courses},
+    curriculum/3.57/{Curriculum}/{8--12 modules},
+    concepts/6.09/{Concepts}/{Theorems, techniques},
+    plan/8.61/{Coverage}/{Concepts and modules},
+    generate/11.13/{Generate}/{Solve and revise},
+    tasks/13.65/{Tasks}/{Question, answer, tags}}{
+    \node[stage] (\name) at (\x,0) {};
+    \node[heading] at ([yshift=-.17cm]\name.north) {\title};
+    \node[body] at ([yshift=-.63cm]\name.north) {\description};
+  }
+  \foreach \from/\to in {areas/curriculum,curriculum/concepts,concepts/plan,plan/generate,generate/tasks}
+    \draw[flow] (\from.east) -- (\to.west);
+  \draw[flow,draw=red!55!black] (generate.south) -- ++(0,-.30)
+    node[below,inner sep=2pt,font=\footnotesize,text=red!55!black] {Drop invalid outputs};
+\end{tikzpicture}

@@ -1,0 +1,17 @@
+/build/
+/previews/
+/.venv/
+__pycache__/
+/beam-presentation.pdf
+/speaker-notes.pdf
+/beam-handout.pdf
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
+*.fdb_latexmk
+*.fls

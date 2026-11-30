@@ -1,0 +1,75 @@
+% Adapted from AdvGame's reference formatting: shared metadata,
+% book icon, italic titles, 9-point gray bylines, and stacked footer references.
+% References and slide numbers share the quiet footer used in AdvGame.
+\newcommand{\defwork}[5]{%
+ \expandafter\def\csname work@#1\endcsname{\href{#5}{\textit{#2}}. \mbox{#3, #4}}%
+ \expandafter\def\csname workauthors@#1\endcsname{\href{#5}{\mbox{#3, #4}}}}
+\newcommand{\workref}[1]{\csname work@#1\endcsname}
+\newcommand{\bookemoji}{\raisebox{-.08em}{\includegraphics[trim=38bp 46bp 39bp 25bp,clip,height=.74em]{assets/book-emoji.png}}}
+\newcommand{\bookref}[1]{\bookemoji\nobreak\hspace{.28em}\nobreak#1}
+\definecolor{ReferenceGray}{HTML}{7A7A7A}
+\newcommand{\referencefontsize}{\fontsize{9}{11}\selectfont}
+\newcommand{\referencefont}{\referencefontsize\color{ReferenceGray}}
+\newcommand{\referencebaseline}{.30cm}
+\newcommand{\referencewidth}{14.7cm}
+\newcommand{\framereferences}{}
+\newcommand{\resetframereferences}{\gdef\framereferences{}}
+\newcommand{\slideref}[1]{\gappto\framereferences{\bookref{#1}\par}}
+% Starred form is an inline author/year byline. Place it first in the frame,
+% directly beneath the slide title, when that title already identifies the work.
+\NewDocumentCommand{\paperref}{s m}{%
+ \IfBooleanTF{#1}
+   {\paperrefs*{#2}}
+   {\slideref{\workref{#2}}}}
+% Single and multiple inline references share the same title-to-byline spacing.
+\NewDocumentCommand{\paperrefs}{s m}{%
+ \IfBooleanTF{#1}
+   {{\par\vspace*{-.50cm}\raggedright\referencefont
+     \def\bylineseparator{}%
+     \def\bylineentry##1{\bylineseparator\bookref{\csname workauthors@##1\endcsname}%
+       \def\bylineseparator{\hspace{.3cm}}}%
+     \forcsvlist{\bylineentry}{#2}\par}}
+   {\forcsvlist{\paperref}{#2}}}
+\newcommand{\renderframereferences}{%
+ \ifdefempty{\framereferences}{}{%
+  \begin{tikzpicture}[remember picture,overlay]
+   \node[anchor=base west,inner sep=0pt] at ([xshift=.65cm,yshift=\referencebaseline]current page.south west)
+    {\begin{minipage}[b]{\referencewidth}\raggedright\referencefont
+      \setlength{\parskip}{2pt}\framereferences\end{minipage}};
+  \end{tikzpicture}}}
+
+\defwork{aa-beam}{Beam evaluation}{Artificial Analysis}{October 2026}{https://artificialanalysis.ai/articles/reflection-beam}
+\defwork{pretraining-index}{eliebak.com/pretraining-index}{Bakouch}{2026}{https://eliebak.com/pretraining-index}
+\defwork{scalable-softmax}{Scalable-Softmax Is Superior for Attention}{Nakanishi}{2025}{https://arxiv.org/abs/2501.19399}
+\defwork{deliberative}{Deliberative Alignment}{Guan, Joglekar, Wallace et al.}{2024}{https://arxiv.org/abs/2412.16339}
+\defwork{ppo}{PPO}{Schulman et al.}{2017}{https://arxiv.org/abs/1707.06347}
+% DeepSeekMath, Sections 4.1.1--4.1.2: group baseline and outcome advantages.
+\defwork{grpo}{GRPO}{Shao et al.}{2024}{https://arxiv.org/abs/2402.03300}
+\defwork{dpace}{D-PACE}{Wu et al.}{2026}{https://arxiv.org/abs/2605.18810}
+\defwork{lk-losses}{LK Losses}{Samarin et al.}{ICML 2026}{https://proceedings.mlr.press/v306/samarin26a.html}
+\defwork{softmax-fix}{A Fix for Softmax and Cross-Entropy}{Barron et al.}{2026}{https://arxiv.org/abs/2610.31642v3}
+\defwork{divergence-numerics}{On numerical issues of divergences between nearly equal distributions}{Amos}{2026}{https://arxiv.org/abs/2611.18511}
+% Full title: Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers.
+% ICML 2026 venue listed in arXiv v3 journal metadata.
+\defwork{r3}{Rollout Routing Replay}{Ma et al.}{ICML 2026}{https://arxiv.org/abs/2510.11370}
+% Full title: True On-Policy RL: Bit-Exact Rollout and Training with SGLang and Miles.
+% Yiming Li (RadixArk Miles Team), November 23, 2026.
+\defwork{bit-exact-rl}{Bit-exact rollout and training}{Li}{Miles blog, 2026}{https://miles.radixark.com/blogs/true-on-policy-rl-bit-exact-rollout-and-training-with-sglang-and-miles}
+\defwork{batch-invariant}{Defeating Nondeterminism in LLM Inference}{He}{Thinking Machines, 2025}{https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/}
+% Full paper titles for the shared distillation reference block.
+% MiniLLM uses the ICLR 2024 title, rather than the revised 2026 arXiv title.
+\defwork{hinton-kd}{Distilling the Knowledge in a Neural Network}{Hinton et al.}{2015}{https://arxiv.org/abs/1503.02531}
+\defwork{sequence-kd}{Sequence-Level Knowledge Distillation}{Kim and Rush}{2016}{https://aclanthology.org/D16-1139/}
+\defwork{opd}{On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes}{Agarwal et al.}{2024}{https://arxiv.org/abs/2306.13649}
+\defwork{tm-opd}{On-Policy Distillation}{Lu, Thinking Machines}{2025}{https://thinkingmachines.ai/blog/on-policy-distillation/}
+\defwork{minillm}{MiniLLM: Knowledge Distillation of Large Language Models}{Gu et al.}{2024}{https://openreview.net/forum?id=5h0qf7IBZZ}
+% Section 5.2.2, Efficient Teacher Scheduling for Full-Vocabulary OPD:
+% cache last-layer teacher hidden states, retrieve them on the trainer, and
+% reconstruct full logits with the corresponding prediction head.
+\defwork{deepseek-v4}{DeepSeek-V4}{DeepSeek-AI}{2026}{https://arxiv.org/html/2606.19348v1\#S5.SS2.SSS2}
+\defwork{flashattention}{FlashAttention}{Dao et al.}{NeurIPS 2022}{https://arxiv.org/abs/2205.14135}
+\defwork{plotly-beam}{Data Analytics Bench}{Plotly}{October 2026}{https://plotly.com/blog/reflection-beam-1-0-plotly-data-analytics-bench/}
+% Paper titles and venues from PMLR.
+\defwork{opsd}{Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models}{Zhao et al.}{ICML 2026}{https://proceedings.mlr.press/v306/zhao26be.html}
+\defwork{sdft}{Self-Distillation Enables Continual Learning}{Shenfeld et al.}{ICML 2026}{https://proceedings.mlr.press/v306/shenfeld26a.html}
+\defwork{sdpo}{Reinforcement Learning via Self-Distillation}{H\"ubotter et al.}{ICML 2026}{https://proceedings.mlr.press/v306/hubotter26a.html}

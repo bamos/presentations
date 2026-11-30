@@ -1,0 +1,33 @@
+% Shared hierarchy for parallel prose comparisons.
+\newenvironment{twocolumncomparison}[3]{%
+  \begin{tikzpicture}[every node/.style={anchor=north west,inner sep=0pt,align=left}]
+  \path[use as bounding box] (0,0) rectangle (14.5,-#3);
+  \draw[black!22,line width=.65pt] (0,-.75) -- (6.95,-.75);
+  \draw[black!22,line width=.65pt] (7.55,-.75) -- (14.5,-.75);
+  \node[anchor=west,font=\Large\bfseries,text=ReflectionText] at (.25,-.375) {#1};
+  \node[anchor=west,font=\Large\bfseries,text=ReflectionText] at (7.8,-.375) {#2};
+  \draw[black!22,line width=.65pt] (7.25,0) -- (7.25,-#3);
+}{\end{tikzpicture}}
+\newcommand{\comparisonentry}[4]{%
+  \node[text width=6.45cm,font=\small] at (#1,#2)
+    {\textbf{#3}\\[3pt]#4};}
+% Reuse the same fixed-table overlay for both tradeoff discussions.
+\newcommand{\tradeoffoverlay}[2][1.5]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \renewcommand{\comparisonentry}[4]{%
+      \node[text width=6.45cm,font=\small,text=ReflectionText] at (##1,##2)
+        {\raggedright\textbf{##3}\\[3pt]\detail{##4\par}};}
+    \fill[white,opacity=.80]
+      ([xshift=.55cm,yshift=-#1cm]current page.north west)
+      rectangle ([xshift=-.55cm,yshift=.65cm]current page.south east);
+    \draw[draw=black!35,fill=white,rounded corners=5pt,line width=.9pt]
+      ([xshift=.55cm,yshift=-2.75cm]current page.north west)
+      rectangle ([xshift=-.55cm,yshift=1.75cm]current page.south east);
+    \node[anchor=north west,inner sep=0pt]
+      at ([xshift=.75cm,yshift=-2.95cm]current page.north west)
+      {\begin{minipage}{14.5cm}
+        \begin{twocolumncomparison}{Advantages}{Disadvantages}{3.9}
+          #2
+        \end{twocolumncomparison}
+      \end{minipage}};
+  \end{tikzpicture}}

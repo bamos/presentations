@@ -1,0 +1,27 @@
+% Course-family names sit directly over the original vector plot.
+% Placement follows the source's course IDs: 14, 15/27, 7, 31, 35, 33/34, 23, 22.
+% Preserve every data point from report Figure 23.
+\begin{tikzpicture}[
+  course/.style={font=\sffamily\fontsize{8.5}{10}\selectfont,
+    align=center,text=black!85,inner sep=2pt},
+  guide/.style={draw=black!50,line width=.55pt}]
+  \node[inner sep=0] at (3.5,3.15)
+    {\includegraphics[height=6.1cm,trim=0 318 0 23,clip]{figures/university-math-embeddings.pdf}};
+  \node[course] (stats) at (1.95,5.7) {High-dimensional\\statistics};
+  \draw[guide] (stats.east) -- (3.7,5.72);
+  \node[course] (random) at (5.65,5.85) {Random matrix\\theory};
+  \draw[guide] (random.south) -- (5.0,5.3);
+  \node[course] (comb) at (1.8,5.02) {Combinatorics};
+  \draw[guide] (comb.south) -- (1.92,4.52);
+  \node[course] (prob) at (6.0,4.65) {Probability};
+  \draw[guide] (prob.south) -- (6.18,4.17);
+  \node[course] (alg) at (1.25,3.82) {Algebra};
+  \draw[guide] (alg.south) -- (1.1,3.37);
+  \node[course] (geom) at (1.25,1.8) {Algebraic\\geometry};
+  \draw[guide] (geom.east) -- (2.0,1.9);
+  \draw[guide] (geom.east) -- (2.0,1.35);
+  \node[course] (diff) at (6.25,2.15) {Differential\\equations};
+  \draw[guide] (diff.west) -- (5.45,1.95);
+  \node[course] (pde) at (2.2,.86) {Numerical methods\\for PDEs};
+  \draw[guide] (pde.east) -- (5.45,.85);
+\end{tikzpicture}

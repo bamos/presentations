@@ -24,6 +24,15 @@ Copy the final slide PDF into `_presentations/` using the filename referenced by
 its Markdown entry. Rebuild and visually check the source deck first. Commit the
 PDF and any intended entry changes, leaving unrelated local files untouched.
 
+## Link checks
+
+Run `python3 check-urls.py` to check presentation metadata and local files.
+The checker extracts links from plain text, Markdown, and HTML, falls back to
+GET when HEAD fails, and retries temporary server errors. Cloudflare browser
+challenges are reported as unverified warnings for manual review; other failures,
+including missing files and HTTP 404s, fail the check.
+Run `python3 -m unittest discover -s tests -v` for the offline regression tests.
+
 ## Montage and video overview
 
 `make-overview.py` produces an all-slide PNG montage and a silent 1080p MP4.

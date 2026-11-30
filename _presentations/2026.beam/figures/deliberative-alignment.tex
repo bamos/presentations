@@ -1,0 +1,50 @@
+% Beam technical report, Section 7.2.2, Safety Post-Training SFT.
+% Beam's adaptation of Guan et al., https://arxiv.org/abs/2412.16339.
+% "Policy" here is a written safety specification supplied in the system prompt.
+\begingroup
+\definecolor{DeliberativeBlue}{HTML}{4777A4}
+\definecolor{DeliberativeAmber}{HTML}{A77E45}
+\definecolor{DeliberativePurple}{HTML}{8563A6}
+\begin{tikzpicture}[
+  stage/.style={rounded corners=6pt,
+    line width=.9pt,minimum width=14.1cm,minimum height=1cm,inner sep=0pt},
+  heading/.style={anchor=west,font=\small\bfseries,inner sep=0pt},
+  body/.style={anchor=west,font=\small,align=left,inner sep=0pt},
+  role/.style={anchor=west,font=\footnotesize,text=NoteGray,inner sep=0pt},
+  flow/.style={-{Latex[length=2.1mm]},line width=1.1pt,draw=black!50}]
+% One vertical sequence, with a consistent heading column and straight arrows.
+\node[stage,minimum height=1.2cm,draw=DeliberativeBlue!75,fill=DeliberativeBlue!6]
+  (generate) at (7.05,-.60) {};
+\node[stage,draw=DeliberativeAmber!75,fill=DeliberativeAmber!6]
+  (filter) at (7.05,-2.20) {};
+\node[stage,draw=DeliberativePurple!75,fill=DeliberativePurple!6]
+  (rewrite) at (7.05,-3.70) {};
+\node[stage,minimum height=1.41cm,draw=ReflectionGreen!65,fill=ReflectionGreen!4]
+  (train) at (7.05,-5.405) {};
+\foreach \name/\y/\title/\accent in {
+  generate/-.60/{Generate candidates}/DeliberativeBlue,
+  filter/-2.20/{Judge and filter}/DeliberativeAmber,
+  rewrite/-3.70/{Rewrite reasoning}/DeliberativePurple,
+  train/-5.405/{Train with SFT}/ReflectionGreen}{
+  \node[heading,text=ReflectionText] at (.32,\y) {\title};
+  \draw[\accent!25,line width=.6pt]
+    ([xshift=4.1cm,yshift=-.18cm]\name.north west) --
+    ([xshift=4.1cm,yshift=.18cm]\name.south west);
+}
+\node[role] at (4.45,-.34) {System prompt};
+\node[body] at (4.45,-.79) {Safety guidelines};
+\node[role] at (9.10,-.34) {User message};
+\node[body] at (9.10,-.79) {Request};
+\node[body] at (4.45,-2.20) {Discard harmful compliance and over-refusals};
+\node[body] at (4.45,-3.49) {Reason about safety principles};
+\node[role] at (4.45,-3.93) {Avoid repeating the supplied guidelines};
+\node[role] at (4.45,-5.01) {Input};
+\node[body] at (4.45,-5.42) {Same request};
+\node[role] at (4.45,-5.83) {Safety guidelines removed};
+\node[role] at (9.10,-5.01) {Target};
+\node[body] at (9.10,-5.42) {Rewritten reasoning + answer};
+\draw[flow] (generate.south) -- (filter.north);
+\draw[flow] (filter.south) -- (rewrite.north);
+\draw[flow] (rewrite.south) -- (train.north);
+\end{tikzpicture}
+\endgroup

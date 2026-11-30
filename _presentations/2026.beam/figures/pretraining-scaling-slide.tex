@@ -1,0 +1,59 @@
+% Report Figure 3, redrawn with slide-sized labels and undistorted markers.
+% Positions below come from the original PDF vector paths (PDF points),
+% rather than estimated training measurements. Both coordinate axes are affine.
+\begingroup
+\definecolor{ScalingBlue}{HTML}{4880FF}
+\definecolor{ScalingOrange}{HTML}{F57042}
+\begin{tikzpicture}[font=\small,inner sep=0pt]
+  \path[use as bounding box] (0,-.15) rectangle (14.7,5.10);
+
+  \fill[ReflectionGreen] (.10,4.92) circle (.045);
+  \node[anchor=west,font=\fontsize{9}{11}\selectfont] at (.25,4.92) {Beam ladder};
+  \fill[ReflectionGreen] (2.65,4.92) circle (.085);
+  \node[anchor=west,font=\fontsize{9}{11}\selectfont] at (2.85,4.92) {Beam Base};
+  \fill[ScalingBlue] (5.02,4.86) rectangle (5.14,4.98);
+  \node[anchor=west,font=\fontsize{9}{11}\selectfont] at (5.28,4.92) {DeepSeek v4 Flash Base};
+  \fill[ScalingOrange] (9.70,4.86) -- (9.84,4.86) -- (9.77,5.00) -- cycle;
+  \node[anchor=west,font=\fontsize{9}{11}\selectfont] at (9.98,4.92) {Nemotron 3 Ultra Base};
+
+  \node[anchor=west] at (0,4.47)
+    {Validation loss (bits per byte)\hspace{.2cm}\detail{Log scale}};
+  \node[anchor=west,font=\bfseries] at (.72,4.07) {Code};
+  \node[anchor=west,font=\bfseries] at (8.07,4.07) {Web};
+
+  \foreach \x/\fitstart/\fitend/\basey/\deepy/\nemy/\ladder/\ticks in {
+    .72/73.8178/175.1218/175.5028/170.5454/152.6453/{19.8564/72.8385,36.9140/87.3348,48.1651/95.0379,67.1585/109.4874,85.8765/123.0912,111.1680/141.3667}/{77.3132/0.30,132.2631/0.20,171.2506/0.15},
+    8.07/74.6612/176.1440/174.2442/161.3214/176.1577/{19.8564/72.9401,36.9140/87.8367,48.1651/96.7419,67.1585/111.1196,85.8765/124.4526,111.1680/141.4547}/{70.1997/0.80,105.9239/0.70,147.1646/0.60}} {
+    \foreach \sourcey/\label in \ticks {
+      \draw[black!12,line width=.4pt]
+        (\x,{3.80-(\sourcey-68)*3.10/124.5}) -- ++(6.15,0);
+      \node[anchor=east,font=\fontsize{10}{12}\selectfont]
+        at ({\x-.16},{3.80-(\sourcey-68)*3.10/124.5}) {\label};
+    }
+    \draw[black!25,line width=.5pt]
+      (\x,{3.80-(190.6441-68)*3.10/124.5}) -- ++(6.15,0);
+    \draw[ReflectionGreen,densely dotted,line width=.5pt]
+      ({\x+19.8564*6.15/180.8154},{3.80-(\fitstart-68)*3.10/124.5}) --
+      ({\x+155.8352*6.15/180.8154},{3.80-(\fitend-68)*3.10/124.5});
+    \foreach \px/\py in \ladder {
+      \node[circle,fill=ReflectionGreen,draw=white,line width=.4pt,minimum size=3.5pt]
+        at ({\x+\px*6.15/180.8154},{3.80-(\py-68)*3.10/124.5}) {};
+    }
+    \node[circle,fill=ReflectionGreen,draw=white,line width=.4pt,minimum size=6.5pt]
+      at ({\x+155.8352*6.15/180.8154},{3.80-(\basey-68)*3.10/124.5}) {};
+    \node[rectangle,fill=ScalingBlue,draw=white,line width=.4pt,minimum size=4pt]
+      at ({\x+153.6081*6.15/180.8154},{3.80-(\deepy-68)*3.10/124.5}) {};
+    \node[regular polygon,regular polygon sides=3,fill=ScalingOrange,draw=white,
+      line width=.4pt,minimum size=6.5pt]
+      at ({\x+168.3602*6.15/180.8154},{3.80-(\nemy-68)*3.10/124.5}) {};
+    \foreach \offset/\exponent in {0/20,69.8656/22,139.7312/24} {
+      \draw[black!25,line width=.4pt]
+        ({\x+\offset*6.15/180.8154},{3.80-(190.6441-68)*3.10/124.5}) -- ++(0,-.06);
+      \node[anchor=north,font=\fontsize{10}{12}\selectfont]
+        at ({\x+\offset*6.15/180.8154},.48) {$10^{\exponent}$};
+    }
+    \node[anchor=north] at ({\x+3.075},.03)
+      {Training FLOPs\hspace{.12cm}\detail{Log scale}};
+  }
+\end{tikzpicture}
+\endgroup

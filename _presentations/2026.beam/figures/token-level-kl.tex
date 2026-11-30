@@ -1,0 +1,75 @@
+% Sequence-KL chain rule, with conditional log-probabilities at each output position.
+\begingroup
+\begin{tikzpicture}[remember picture,
+  token/.style={draw=OPDStudent!75,fill=OPDStudentFill,rounded corners=3pt,
+    minimum width=.60cm,minimum height=.46cm,inner sep=3pt,font=\small},
+  model/.style={rounded corners=5pt,minimum width=3.50cm,
+    minimum height=1.05cm,inner sep=4pt,align=center,font=\small},
+  flow/.style={-{Latex[length=1.7mm]},draw=black!45,line width=.7pt}]
+\path[use as bounding box] (0,.50) rectangle (14.7,-5.55);
+\node[anchor=west,inner sep=0pt,font=\small\bfseries] at (.10,-.16)
+  {Prompt + student trace};
+\node[draw=black!25,rounded corners=4pt,minimum width=4.7cm,
+  minimum height=.82cm,inner sep=0pt] (trace) at (2.45,-.75) {};
+\node[token,fill=black!3,draw=black!40,minimum width=1.35cm]
+  at (1.03,-.75) {Prompt $x$};
+\node[token] at (2.37,-.75) {$y_1$};
+\node[font=\small,inner sep=0pt] at (3.05,-.75) {$\cdots$};
+\node[token] at (4.05,-.75) {$y_{|y|}$};
+\node[model,draw=OPDStudent!75,fill=OPDStudentFill] (student) at (7.50,-.05)
+  {\textcolor{ReflectionText}{\textbf{Student log-probs}}\\[4pt]$\log p_\theta(\cdot\mid c_t)$};
+\node[model,draw=OPDTeacher!75,fill=OPDTeacherFill] (teacher) at (7.50,-1.45)
+  {\textcolor{ReflectionText}{\textbf{Teacher log-probs}}\\[4pt]$\log p_T(\cdot\mid c_t)$};
+\draw[black!45,line width=.7pt] (trace.east) -- (5.20,-.75);
+\draw[flow] (5.20,-.75) |- (student.west);
+\draw[flow] (5.20,-.75) |- (teacher.west);
+\node[model,draw=TrainerAccent!75,fill=TrainerFill,
+  minimum width=3.45cm,minimum height=1.10cm] (kl) at (12.80,-.75)
+  {\textcolor{ReflectionText}{\textbf{Token-level KL}}\\[4pt]$D_{\mathrm{KL},t}$};
+\draw[black!45,line width=.7pt] (student.east) -- (10.05,-.05) -- (10.05,-1.45) -- (teacher.east);
+\draw[flow] (10.05,-.75) -- (kl.west);
+\node[inner sep=0pt] at (12.80,-1.60) {\detail{Every output position}};
+\draw[black!20,line width=.6pt] (0,-2.25) -- (14.7,-2.25);
+\node[anchor=north,inner sep=0pt,font=\normalsize] (objective) at (7.35,-2.75)
+  {$\begin{aligned}
+    D_{\mathrm{KL}}\!\left(\pi_\theta(\cdot\mid x)\,\|\,\pi_T(\cdot\mid x)\right)
+    &=\mathop{\mathbb E}\limits_{y\sim\pi_\theta(\cdot\mid x)}\!\left[
+      \sum_{t=1}^{|y|}D_{\mathrm{KL}}\!\left(
+        p_\theta(\cdot\mid \tikzmarknode[inner sep=0pt,outer sep=0pt]{klcontext}{c_t})
+        \,\|\,p_T(\cdot\mid c_t)\right)
+    \right]\\[3pt]
+    &=\mathop{\mathbb E}\limits_{y\sim\pi_\theta(\cdot\mid x)}\!\left[
+      \sum_{t=1}^{|y|}\mathop{\mathbb E}\limits_{v\sim p_\theta(\cdot\mid c_t)}\!
+      \left[\log p_\theta(v\mid c_t)-\log p_T(v\mid c_t)\right]
+    \right]
+    \end{aligned}$};
+\draw[flow,draw=NoteGray,line width=.6pt]
+  ([yshift=.45cm]klcontext.north) -- ([yshift=.07cm]klcontext.north);
+\node[anchor=south,inner sep=0pt] at ([yshift=.55cm]klcontext.north)
+  {\detail{$c_t=(x,y_1,\ldots,y_{t-1})$}};
+\ifdefined\studentlogitchoice
+  \begin{scope}[overlay]
+    \fill[white,opacity=.94] (-.12,.65) rectangle (14.82,-5.55);
+    \node[model,draw=OPDStudent!85,fill=OPDStudentFill,line width=.8pt]
+      (studentchoice) at (student.center)
+      {\textcolor{ReflectionText}{\textbf{Student log-probs}}\\[4pt]$\log p_\theta(\cdot\mid c_t)$};
+    \draw[draw=OPDStudent!85,fill=white,rounded corners=6pt,line width=.9pt]
+      (2.80,-2.55) rectangle (12.10,-4.85);
+    \node[anchor=base west,inner sep=0pt,font=\large] at (3.45,-3.15) {1.};
+    \node[anchor=base west,inner sep=0pt,font=\large] at (4.00,-3.15)
+      {Inference rollout log-probs};
+    \node[anchor=base west,inner sep=0pt] at (4.00,-3.55)
+      {\detail{Convenient but stale in async setups}};
+    \node[anchor=base west,inner sep=0pt,font=\large] at (3.45,-4.15) {2.};
+    \node[anchor=base west,inner sep=0pt,font=\large] (trainerchoice) at (4.00,-4.15)
+      {Trainer log-probs};
+    \node[anchor=base west,inner sep=0pt] at ([xshift=.35cm]trainerchoice.base east)
+      {\detail{\large $\leftarrow$ we do this}};
+    \node[anchor=base west,inner sep=0pt] at (4.00,-4.55)
+      {\detail{From the latest student}};
+    \draw[flow,draw=OPDStudent!85,line width=.9pt]
+      (7.50,-2.55) -- (studentchoice.south);
+  \end{scope}
+\fi
+\end{tikzpicture}
+\endgroup

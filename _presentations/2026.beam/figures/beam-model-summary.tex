@@ -1,0 +1,17 @@
+% Model summary adapted from the AdvGame presentation.
+% 100M includes derisking and distillation.
+{\Large\textbf{501B} total parameters / \textbf{23B} active per token\par}
+\vspace{.55cm}
+\input{figures/beam-rl-summary.tex}\par
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.south)}]
+  % Let the report rise from the bottom edge.
+  \clip (-7.05,0) rectangle (7.1,3.49);
+  \fill[black!10] (-6.94,-.1) rectangle (7.06,3.39);
+  \node[anchor=north,inner sep=0pt] at (0,3.45)
+    {\includegraphics[width=14cm]{figures/beam-report-opening.png}};
+  \draw[black!20,line width=.5pt] (-7,-.1) -- (-7,3.45)
+    -- (7,3.45) -- (7,-.1);
+  % Link only the visible cutout; the uncropped image extends below the slide.
+  \node[anchor=south west,inner sep=0pt] at (-7,0)
+    {\href{https://arxiv.org/abs/2611.26358}{\phantom{\rule{14cm}{3.45cm}}}};
+\end{tikzpicture}

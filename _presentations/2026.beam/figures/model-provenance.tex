@@ -1,0 +1,114 @@
+% Shared lineage for the opening, category builds, and section transitions.
+% Weight ancestry, MOPD supervision, and the separate speculative drafter.
+% Report sec:specdec-architecture and sec:specdec-training-data: DFlash 2
+% learns from Beam responses and MOPD rollouts, using Beam's hidden features.
+\begin{tikzpicture}[
+  box/.style={draw=ProvenanceGray,fill=ProvenanceNeutral,
+    text=ProvenanceInk,rounded corners=7pt,line width=1.2pt,
+    align=center,text width=2.2cm,minimum height=1.4cm,
+    inner xsep=5pt,inner ysep=10pt,font=\sffamily\small},
+  agentic/.style={draw=ProvenanceBlue,fill=ProvenanceBlueTint},
+  alignment/.style={draw=ProvenancePurple,fill=ProvenancePurpleTint},
+  flow/.style={-{Latex[length=2.3mm,width=1.7mm]},line width=1pt,
+    draw=ProvenanceGray}]
+  \definecolor{ProvenanceInk}{HTML}{1E2928}
+  \definecolor{ProvenanceGray}{HTML}{64716F}
+  \definecolor{ProvenanceNeutral}{HTML}{E9EEEB}
+  \definecolor{ProvenanceBlue}{HTML}{4777A4}
+  \definecolor{ProvenanceBlueTint}{HTML}{EAF2FA}
+  \definecolor{ProvenancePurple}{HTML}{85649D}
+  \definecolor{ProvenancePurpleTint}{HTML}{F2EDF8}
+  \definecolor{ProvenanceTerracotta}{HTML}{AD7652}
+  \definecolor{ProvenancePeach}{HTML}{FCF0E7}
+  \definecolor{ProvenanceGreen}{HTML}{1E3207}
+
+  % Transition views emphasize the current stage without adding circles.
+  \providecommand{\provenancefocus}{0}
+  \tikzset{
+    muted/.style={draw=black!20,fill=black!3,text=black!38},
+    earlier/.style={},sftstage/.style={},rlstage/.style={},
+    agenticview/.style={},alignmentview/.style={},studentview/.style={},
+    final/.style={draw=ProvenanceGreen,fill=ProvenanceGreen,text=white,line width=1.4pt},
+    drafter/.style={draw=ProvenanceGreen,fill=ProvenanceNeutral},
+    drafterinput/.style={draw=ProvenanceGreen},
+    agenticstep/.style={},alignmentstep/.style={},studentstep/.style={},
+    agenticsupervision/.style={draw=ProvenanceBlue},
+    alignmentsupervision/.style={draw=ProvenancePurple}}
+  \ifnum\provenancefocus>0
+    \tikzset{earlier/.style={muted},sftstage/.style={muted},
+      drafter/.style={muted},drafterinput/.style={draw=black!20},
+      flow/.append style={draw=black!20}}
+  \fi
+  \ifnum\provenancefocus=1
+    \tikzset{sftstage/.style={font=\sffamily\small\bfseries},rlstage/.style={muted},final/.style={muted},
+      agenticsupervision/.style={draw=black!20},
+      alignmentsupervision/.style={draw=black!20}}
+  \fi
+  \ifnum\provenancefocus=2
+    \tikzset{final/.style={muted},rlstage/.style={font=\sffamily\small\bfseries},
+      agenticstep/.style={draw=ProvenanceBlue},
+      alignmentstep/.style={draw=ProvenancePurple},
+      agenticsupervision/.style={draw=black!20},
+      alignmentsupervision/.style={draw=black!20}}
+  \fi
+  \ifnum\provenancefocus=3
+    \tikzset{rlstage/.style={muted},studentstep/.style={draw=ProvenanceGreen}}
+  \fi
+  \ifnum\provenancefocus=4
+    \tikzset{rlstage/.style={muted},final/.style={muted},
+      drafter/.style={draw=ProvenanceGreen,fill=ProvenanceNeutral,font=\sffamily\small\bfseries},
+      drafterinput/.style={draw=ProvenanceGreen},
+      agenticsupervision/.style={draw=black!20},alignmentsupervision/.style={draw=black!20}}
+  \fi
+  % Category builds retain color only on the specialist being discussed.
+  \ifnum\provenancefocus>4
+    \tikzset{sftstage/.style={},rlstage/.style={},final/.style={muted},
+      studentview/.style={muted},
+      agenticsupervision/.style={draw=black!20},alignmentsupervision/.style={draw=black!20}}
+  \fi
+  \ifnum\provenancefocus=5
+    \tikzset{alignmentview/.style={muted},agenticstep/.style={draw=ProvenanceBlue}}
+  \fi
+  \ifnum\provenancefocus=6
+    \tikzset{agenticview/.style={muted},alignmentstep/.style={draw=ProvenancePurple}}
+  \fi
+  % The split-teachers question highlights both complete specialist branches.
+  \ifnum\provenancefocus=7
+    \tikzset{agenticstep/.style={draw=ProvenanceBlue},
+      alignmentstep/.style={draw=ProvenancePurple}}
+  \fi
+
+  % Scope boundary crosses the shared input before the three branches split.
+  \draw[draw=black!35,dash pattern=on 3pt off 3pt,line width=.8pt]
+    (4.25,3.35) -- (4.25,-3.3);
+  \node[anchor=west,font=\sffamily\small,text=black!35,inner sep=0pt]
+    at (4.36,3.12) {Post-training $\rightarrow$};
+
+  \node[box,earlier,text width=1.85cm] (pre) at (0,0) {Pretrained\\model};
+  \node[box,earlier,text width=1.85cm] (mid) at (2.6,0) {Midtrained\\model};
+  \draw[flow] (pre.east) -- (mid.west);
+
+  \node[box,agentic,sftstage,agenticview] (asft) at (6.4,2.0) {Agentic SFT};
+  \node[box,alignment,sftstage,alignmentview] (lsft) at (6.4,-2.0) {Alignment\\SFT};
+  \node[box,draw=ProvenanceTerracotta,fill=ProvenancePeach,sftstage,studentview] (mopdsft) at (6.4,0)
+    {MOPD SFT};
+  \draw[flow] (mid.east) -- (4.8,0) |- (asft.west);
+  \draw[flow] (mid.east) -- (mopdsft.west);
+  \draw[flow] (mid.east) -- (4.8,0) |- (lsft.west);
+
+  \node[box,agentic,rlstage,agenticview] (arl) at (9.35,2.0) {Agentic RL};
+  \node[box,alignment,rlstage,alignmentview] (lrl) at (9.35,-2.0) {Alignment\\RL};
+  \draw[flow,agenticstep] (asft.east) -- (arl.west);
+  \draw[flow,alignmentstep] (lsft.east) -- (lrl.west);
+
+  \node[box,final] (beam) at (12.8,0) {Beam\\after MOPD};
+  \draw[flow,studentstep] (mopdsft.east) -- (beam.west);
+  % Straight, mirrored diagonals leave Beam's south edge for the drafter.
+  \draw[flow,agenticsupervision] (arl.south) -- ($(beam.west)+(0,.35)$);
+  \draw[flow,alignmentsupervision] (lrl.north) -- ($(beam.west)+(0,-.35)$);
+  \node[box,drafter,minimum height=1.0cm]
+    (draft) at (12.8,-2.1) {Drafter};
+  \node[anchor=north,inner sep=0pt] at ([yshift=-.16cm]draft.south)
+    {\detail{for speculative decoding}};
+  \draw[flow,drafterinput] (beam.south) -- (draft.north);
+\end{tikzpicture}

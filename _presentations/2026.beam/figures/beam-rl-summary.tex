@@ -1,0 +1,16 @@
+% Shared RL summary for the opening and RL run.
+\providecommand{\beamrlsummarypadding}{.35cm}
+\begin{tikzpicture}
+\node[draw=black!65,line width=1.1pt,rounded corners=5pt,
+  inner xsep=.28cm,inner ysep=\beamrlsummarypadding,
+  text width=\dimexpr\linewidth-.60cm\relax,align=left] (rlsummary) {
+  \begin{tabularx}{\linewidth}{@{}XXXX@{}}
+  {\Large\bfseries 10.5K} & {\Large\bfseries 4 weeks} & {\Large\bfseries 100M+} & {\Large\bfseries 1M+} \\
+  GB300 GPUs for RL & of RL training & rollouts & tasks \\
+  \end{tabularx}
+};
+\ifdefined\beamrlsummarynotitle\else
+  \node[anchor=west,fill=white,inner xsep=.12cm,inner ysep=.02cm,font=\bfseries]
+    at ([xshift=.16cm]rlsummary.north west) {Post-training};
+\fi
+\end{tikzpicture}

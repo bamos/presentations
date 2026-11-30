@@ -1,0 +1,13 @@
+% Table 5 from Ma et al., arXiv v3, Appendix B.
+% Normalized coordinates overlay the original screenshot without changing it.
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0pt] (table) at (0,0)
+  {\includegraphics[width=13.85cm]{assets/routing-replay-partial-rollout-table.png}};
+\begin{scope}[x={(table.south east)},y={(table.north west)}]
+  % Emphasize the complete replay-in-re-prefill row, preserving its math.
+  \fill[white,opacity=.75] (.005,.212) rectangle (.985,.525);
+  \fill[white,opacity=.75] (.005,.055) rectangle (.985,.138);
+  \draw[Accent,line width=1.3pt]
+    (.766,.176) ellipse [x radius=.142,y radius=.055];
+\end{scope}
+\end{tikzpicture}
