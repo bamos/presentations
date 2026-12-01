@@ -1,5 +1,5 @@
 LATEXMK ?= latexmk
-PYTHON ?= $(firstword $(wildcard .venv/bin/python) python3)
+PYTHON := $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt && echo .venv/bin/python; fi)
 .PHONY: all assets speaker-notes handout check previews advgame-presentation.pdf speaker-notes.pdf
 all: advgame-presentation.pdf speaker-notes.pdf advgame-handout.pdf
 assets:
