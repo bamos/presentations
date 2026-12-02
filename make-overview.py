@@ -17,8 +17,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pdf", type=Path)
     parser.add_argument("video", type=Path, help="Output .mp4 path")
-    parser.add_argument("--seconds", type=float, default=1,
-                        help="Seconds per four-slide frame (default: 1)")
+    parser.add_argument("--seconds", type=float, default=2,
+                        help="Seconds per four-slide frame (default: 2)")
     args = parser.parse_args()
     if not args.pdf.is_file():
         parser.error("The input PDF does not exist")

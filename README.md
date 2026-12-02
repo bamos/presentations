@@ -36,8 +36,8 @@ Run `python3 -m unittest discover -s tests -v` for the offline regression tests.
 ## Montage and video overview
 
 `make-overview.py` produces an all-slide PNG montage and a silent 1080p MP4.
-The video shows four slides at a time in reading order, matching the older
-animation scripts. Each group stays on screen for one second by default. The
+The video shows four slides at a time in reading order.
+Each group stays on screen for two seconds by default. The
 last group is padded with white space, and slide proportions are preserved.
 
 Install the rendering tools on macOS:
@@ -54,7 +54,7 @@ python3 make-overview.py _presentations/2026.advgame.pdf \
 ```
 
 This writes `~/tmp/2026.11.19.advgame.mp4` and
-`~/tmp/2026.11.19.advgame.montage.png`. Use `--seconds 2` for a slower overview.
+`~/tmp/2026.11.19.advgame.montage.png`. Use `--seconds` to change the frame duration.
 The output directory is created if needed; intermediate images use a temporary
 directory that is removed after rendering. Existing files at the chosen output
 paths are replaced. Keep generated videos and montages outside this repository.
